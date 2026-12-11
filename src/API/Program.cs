@@ -17,4 +17,11 @@ var app = builder.Build();
 app.MapControllers();
 DbInitializer.Initialize(app);
 
+// In dev, forward anything that isn't an API endpoint to the Vite dev server
+if (app.Environment.IsDevelopment())
+{
+    app.UseWhen(ctx => ctx.GetEndpoint() == null, branch =>
+        branch.UseSpa(spa => spa.UseProxyToSpaDevelopmentServer("http://localhost:5173")));
+}
+
 app.Run();

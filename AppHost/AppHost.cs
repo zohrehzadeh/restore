@@ -7,7 +7,7 @@ var postgres = builder.AddPostgres("postgres", port: 32772)
 
 var db = postgres.AddDatabase("ecommercedb");
 
-builder.AddProject<Projects.API>("api")
+builder.AddDotnetProject("api", "../src/API/API.csproj")
     .WithReference(db)
     .WaitFor(db);
 
