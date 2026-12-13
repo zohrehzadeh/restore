@@ -1,0 +1,33 @@
+import { Button, Card, CardActions, CardContent, CardMedia, Typography } from "@mui/material";
+import type { Product } from "../../app/models/Product";
+
+export default function ProductCard({ product }: { product: Product }) {
+    return (
+        <Card elevation={4} sx={{ width: 280, borderRadius: 2, display: 'flex', flexDirection: 'column', height: '330', justifyContent: 'space-between' }}>
+            <CardMedia
+                sx={{ height: 140, width: '50%', backgroundSize: 'cover' }}
+                image={product.pictureUrl}
+                title={product.name}
+            />
+            <CardContent>
+                <Typography
+                    sx={{ textTransform: 'uppercase' }}
+                    variant="subtitle2">
+                    {product.name}
+                </Typography>
+                <Typography
+                    variant="h6"
+                    sx={{ color: 'secondary.main' }}
+                >
+                    ${(product.price / 100).toFixed(2)}
+                </Typography>
+            </CardContent>
+            <CardActions
+                sx={{ justifyContent: 'space-between' }}
+            >
+                <Button variant="contained" >Add Product</Button>
+                <Button>View</Button>
+            </CardActions>
+        </Card>
+    )
+}
