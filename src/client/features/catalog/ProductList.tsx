@@ -8,7 +8,7 @@ type Props = {
 
 export default function ProductList({ products }: Props) {
     return (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' }, columnGap: 3, rowGap: 5 }}>
             {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
             ))}

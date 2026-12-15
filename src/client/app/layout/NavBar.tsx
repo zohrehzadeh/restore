@@ -1,30 +1,17 @@
-
-import { DarkMode, LightMode, ShoppingCart } from "@mui/icons-material";
-import { AppBar, Badge, Box, IconButton, LinearProgress, ListItem, Toolbar, Typography } from "@mui/material";
-import { NavLink } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../store/store";
-import { setDarkMode } from "./uiSlice";
-import { useFetchBasketQuery } from "../api/basketApi";
+import { DarkModeOutlined, LightModeOutlined, ShoppingBagOutlined, ArrowOutward } from '@mui/icons-material';
+import { AppBar, Badge, Box, Container, IconButton, LinearProgress, Stack, Toolbar, Tooltip, Typography } from '@mui/material';
+import { NavLink } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../store/store';
+import { setDarkMode } from './uiSlice';
+import { useFetchBasketQuery } from '../api/basketApi';
 
 const midLinks = [
     // { title: 'Home', path: '/' },
-    { title: 'Catalog', path: '/catalog' },
-    { title: 'About', path: '/about' },
-    { title: 'Contact', path: '/contact' },
+    { title: 'Shop all', path: '/catalog' },
+    { title: 'About us', path: '/about' },
+    { title: 'Contact', path: '/contact' }
 ];
 
-const rightLinks = [
-    { title: 'Login', path: '/login' },
-    { title: 'Register', path: '/register' },
-];
-const linkSX = {
-    color: 'inherit',
-    typography: 'subtitle2',
-    width: 'auto',
-    textDecoration: 'none',
-    '&:hover': { color: 'grey.500' },
-    '&.active': { color: '#baecf9' }
-};
 export default function NavBar() {
     const { isLoading, darkMode } = useAppSelector(state => state.ui);
     const dispatch = useAppDispatch();
@@ -32,36 +19,53 @@ export default function NavBar() {
     const itemCount = basket?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
     return (
-        <AppBar position="fixed">
-            <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-                    <Typography component={NavLink} to="/" sx={{ color: 'inherit', typography: 'h6', textDecoration: 'none', '&:hover': { color: 'grey.500' } }}>E-Commerce</Typography>
-                    <IconButton color="inherit" onClick={() => dispatch(setDarkMode())}>
-                        {darkMode ? <LightMode sx={{ color: 'yellow' }} /> : <DarkMode sx={{ color: 'silver' }} />}
-                    </IconButton>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                    {midLinks.map((link) => (
-                        <ListItem key={link.path} component={NavLink} to={link.path} sx={linkSX} >
+        <AppBar position="sticky" color="transparent" sx={{ top: 0, bgcolor: 'background.default', color: 'text.primary', borderBottom: 1, borderColor: 'divider' }}>
+            <Box sx={{ bgcolor: '#1c3028', color: '#eeeae1', py: 0.8, textAlign: 'center' }}>
+                <Typography component="p" sx={{ fontSize: '0.65rem', letterSpacing: '0.13em', fontWeight: 500, px: 2 }}>
+                    OUTSIDE IS CALLING. <Box component="span" sx={{ ml: 1.5 }}>FREE DELIVERY ON ORDERS $100+</Box>
+                </Typography>
+            </Box>
+            <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, lg: 7 } }}>
+                <Toolbar disableGutters sx={{ minHeight: { xs: 72, md: 88 }, justifyContent: 'space-between', gap: 2 }}>
+                    <Typography component={NavLink} to="/" aria-label="E-Commerce home"
+                        sx={{ color: 'inherit', textDecoration: 'none', fontSize: { xs: '1.15rem', sm: '1.4rem' }, fontWeight: 700, letterSpacing: '-0.06em', whiteSpace: 'nowrap' }}>
+                        E—COMMERCE<Box component="span" sx={{ color: 'secondary.main' }}>.</Box>
+                    </Typography>
+                    <Stack component="nav" aria-label="Main navigation" direction="row" spacing={4} sx={{ display: { xs: 'none', md: 'flex' } }}>
+                        {midLinks.map(link => (
+                            <Typography key={link.path} component={NavLink} to={link.path} variant="body2"
+                                sx={{ color: 'text.secondary', textDecoration: 'none', fontWeight: 500, py: 1, borderBottom: '2px solid transparent', '&:hover': { color: 'text.primary' }, '&.active': { color: 'text.primary', borderBottomColor: 'secondary.main' } }}>
+                                {link.title}
+                            </Typography>
+                        ))}
+                    </Stack>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                        <Tooltip title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}>
+                            <IconButton color="inherit" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => dispatch(setDarkMode())}>
+                                {darkMode ? <LightModeOutlined sx={{ fontSize: 21 }} /> : <DarkModeOutlined sx={{ fontSize: 21 }} />}
+                            </IconButton>
+                        </Tooltip>
+                        <IconButton color="inherit" component={NavLink} to="/basket" aria-label={`Shopping bag, ${itemCount} items`} sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, width: 44, height: 44 }}>
+                            <Badge badgeContent={itemCount} color="secondary" sx={{ '& .MuiBadge-badge': { fontSize: 10 } }}>
+                                <ShoppingBagOutlined sx={{ fontSize: 22 }} />
+                            </Badge>
+                        </IconButton>
+                    </Stack>
+                </Toolbar>
+                <Stack component="nav" aria-label="Mobile navigation" direction="row" spacing={3}
+                    sx={{ display: { xs: 'flex', md: 'none' }, pb: 1.5, alignItems: 'center' }}>
+                    {midLinks.map(link => (
+                        <Typography key={link.path} component={NavLink} to={link.path} variant="body2"
+                            sx={{ color: 'text.secondary', textDecoration: 'none', fontWeight: 500, '&.active': { color: 'text.primary', textDecoration: 'underline', textUnderlineOffset: 6 } }}>
                             {link.title}
-                        </ListItem>
+                        </Typography>
                     ))}
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flex: 1 }}>
-                    <IconButton color="inherit" component={NavLink} to="/basket" aria-label={`Basket, ${itemCount} items`}>
-                        <Badge badgeContent={itemCount} color="secondary">
-                            <ShoppingCart />
-                        </Badge>
-                    </IconButton>
-                    {rightLinks.map((link) => (
-                        <ListItem key={link.path} component={NavLink} to={link.path}
-                            sx={linkSX} >
-                            {link.title}
-                        </ListItem>
-                    ))}
-                </Box>
-            </Toolbar>
-            {isLoading && <LinearProgress color="secondary" />}
+                    <ArrowOutward sx={{ ml: 'auto !important', fontSize: 16, color: 'text.secondary' }} />
+                </Stack>
+            </Container>
+            <Box sx={{ position: 'absolute', bottom: -2, left: 0, right: 0, height: 2 }}>
+                {isLoading && <LinearProgress color="secondary" sx={{ height: 2 }} />}
+            </Box>
         </AppBar>
-    )
+    );
 }

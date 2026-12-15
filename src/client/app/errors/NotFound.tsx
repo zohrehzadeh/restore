@@ -1,26 +1,14 @@
-import { SearchOff } from "@mui/icons-material";
-import { Button, Paper, Typography } from "@mui/material";
-import { Link } from "react-router-dom";
+import { ArrowForward } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
+import { Link } from 'react-router-dom';
 
 export default function NotFound() {
   return (
-    <Paper
-        sx={{
-            height: 400,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            p: 6
-        }}
-    >
-        <SearchOff sx={{ fontSize: 100 }} color="primary" />
-        <Typography gutterBottom variant="h3">
-            Oops - we could not find what you were looking for
-        </Typography>
-        <Button fullWidth component={Link} to='/catalog'>
-            Go back to shop
-        </Button>
-    </Paper>
-  )
+    <Box sx={{ maxWidth: 760, mx: 'auto', textAlign: 'center', py: { xs: 5, md: 9 } }}>
+      <Typography variant="overline" color="secondary.main">404 / A SMALL DETOUR</Typography>
+      <Typography variant="h1" sx={{ mt: 3, mb: 3 }}>A little off the<br />beaten path.</Typography>
+      <Typography color="text.secondary" sx={{ maxWidth: 420, mx: 'auto', mb: 4 }}>We couldn’t find that page. There’s plenty more to discover back in the collection.</Typography>
+      <Button component={Link} to="/catalog" variant="contained" size="large" endIcon={<ArrowForward />}>Back to the collection</Button>
+    </Box>
+  );
 }
