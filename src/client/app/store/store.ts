@@ -4,6 +4,7 @@ import { uiSlice } from "../layout/uiSlice"
 import { errorApi } from "../api/errorApi"
 import { catalogApi } from "../api/CatalogApi"
 import { basketApi } from "../api/basketApi"
+import { catalogSlice } from "../../features/catalog/catalogSlice"
 import { useDispatch, useSelector } from "react-redux"
 
 export const store = configureStore({
@@ -11,6 +12,7 @@ export const store = configureStore({
         [errorApi.reducerPath]: errorApi.reducer,   // state.errorApi
         [catalogApi.reducerPath]: catalogApi.reducer,
         [basketApi.reducerPath]: basketApi.reducer,
+        catalog: catalogSlice.reducer,
         counter: counterSlice.reducer,
         ui: uiSlice.reducer
     },
