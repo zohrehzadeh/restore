@@ -1,13 +1,13 @@
-import { useState } from "react"
+import { useAppSelector } from "../store/store"
 import { Box, Button, Container, ThemeProvider, CssBaseline } from "@mui/material";
 import NavBar from "./NavBar";
 import { createTheme } from "@mui/material";
 import { Outlet } from "react-router-dom";
 
 function App() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const darkMode = useAppSelector(state => state.ui.darkMode);
 
-  const mode = isDarkMode ? 'dark' : 'light';
+  const mode = darkMode ? 'dark' : 'light';
   const theme = createTheme({
     palette: {
       mode,
@@ -20,7 +20,7 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <NavBar mode={mode} toggleMode={() => setIsDarkMode(!isDarkMode)} />
+      <NavBar />
       <Box sx={{ bgcolor: (mode === 'dark') ? '#121212' : '#eaeaea' }}>
         <Container maxWidth="xl" sx={{ mt: 14 }}>
           <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, my: 4 }}>

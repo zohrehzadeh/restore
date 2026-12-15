@@ -1,12 +1,9 @@
 
 import { DarkMode, LightMode, ShoppingCart } from "@mui/icons-material";
-import { AppBar, Badge, Box, IconButton, ListItem, Toolbar, Typography } from "@mui/material";
+import { AppBar, Badge, Box, IconButton, LinearProgress, ListItem, Toolbar, Typography } from "@mui/material";
 import { NavLink } from "react-router-dom";
-
-type NavBarProps = {
-    mode: 'light' | 'dark';
-    toggleMode: () => void;
-};
+import { useAppDispatch, useAppSelector } from "../store/store";
+import { setDarkMode } from "./uiSlice";
 
 const midLinks = [
     // { title: 'Home', path: '/' },
@@ -27,14 +24,17 @@ const linkSX = {
     '&:hover': { color: 'grey.500' },
     '&.active': { color: '#baecf9' }
 };
-export default function NavBar({ mode, toggleMode }: NavBarProps) {
+export default function NavBar() {
+    const { isLoading, darkMode } = useAppSelector(state => state.ui);
+    const dispatch = useAppDispatch();
+
     return (
         <AppBar position="fixed">
             <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', flex: 1 }}>
                     <Typography component={NavLink} to="/" sx={{ color: 'inherit', typography: 'h6', textDecoration: 'none', '&:hover': { color: 'grey.500' } }}>E-Commerce</Typography>
-                    <IconButton color="inherit" onClick={toggleMode}>
-                        {mode === 'dark' ? <LightMode sx={{ color: 'yellow' }} /> : <DarkMode sx={{ color: 'silver' }} />}
+                    <IconButton color="inherit" onClick={() => dispatch(setDarkMode())}>
+                        {darkMode ? <LightMode sx={{ color: 'yellow' }} /> : <DarkMode sx={{ color: 'silver' }} />}
                     </IconButton>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -58,6 +58,7 @@ export default function NavBar({ mode, toggleMode }: NavBarProps) {
                     ))}
                 </Box>
             </Toolbar>
+            {isLoading && <LinearProgress color="secondary" />}
         </AppBar>
     )
 }
