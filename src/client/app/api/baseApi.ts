@@ -3,7 +3,10 @@ import type { BaseQueryApi, FetchArgs } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 import { startLoading, stopLoading } from "../layout/uiSlice";
 
-const customBaseQuery = fetchBaseQuery({ baseUrl: 'https://localhost:5001/api' });
+const customBaseQuery = fetchBaseQuery({
+    baseUrl: 'https://localhost:5001/api',
+    credentials: 'include'
+});
 
 type ErrorResponse = string | { title: string } | { errors: string[] };
 
@@ -45,6 +48,9 @@ export const baseQueryWithErrorHandling = async (
             break;
         case 500:
             router.navigate('/server-error', { state: { error: data } });
+            break;
+        default:
+            toast.error("Request failed. Please try again.");
             break;
     }
     return result;

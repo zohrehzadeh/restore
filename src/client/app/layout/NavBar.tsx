@@ -4,6 +4,7 @@ import { AppBar, Badge, Box, IconButton, LinearProgress, ListItem, Toolbar, Typo
 import { NavLink } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../store/store";
 import { setDarkMode } from "./uiSlice";
+import { useFetchBasketQuery } from "../api/basketApi";
 
 const midLinks = [
     // { title: 'Home', path: '/' },
@@ -27,6 +28,8 @@ const linkSX = {
 export default function NavBar() {
     const { isLoading, darkMode } = useAppSelector(state => state.ui);
     const dispatch = useAppDispatch();
+    const { data: basket } = useFetchBasketQuery();
+    const itemCount = basket?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
     return (
         <AppBar position="fixed">
@@ -45,8 +48,8 @@ export default function NavBar() {
                     ))}
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flex: 1 }}>
-                    <IconButton color="inherit">
-                        <Badge badgeContent={5} color="secondary">
+                    <IconButton color="inherit" component={NavLink} to="/basket" aria-label={`Basket, ${itemCount} items`}>
+                        <Badge badgeContent={itemCount} color="secondary">
                             <ShoppingCart />
                         </Badge>
                     </IconButton>
