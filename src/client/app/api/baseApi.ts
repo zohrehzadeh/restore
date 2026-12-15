@@ -1,7 +1,6 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import type { BaseQueryApi, FetchArgs } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
-import { router } from "../routers/AppRoutes";
 import { startLoading, stopLoading } from "../layout/uiSlice";
 
 const customBaseQuery = fetchBaseQuery({ baseUrl: 'https://localhost:5001/api' });
@@ -33,6 +32,8 @@ export const baseQueryWithErrorHandling = async (
         ? result.error.originalStatus
         : result.error.status;
     const data = result.error.data as ErrorResponse;
+
+    const { router } = await import("../routers/AppRoutes");
 
     switch (status) {
         case 400:

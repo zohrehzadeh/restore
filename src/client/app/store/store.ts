@@ -2,16 +2,18 @@ import { configureStore } from "@reduxjs/toolkit"
 import { counterSlice } from "../../features/contact/counterReducer"
 import { uiSlice } from "../layout/uiSlice"
 import { errorApi } from "../api/errorApi"
+import { catalogApi } from "../api/CatalogApi"
 import { useDispatch, useSelector } from "react-redux"
 
 export const store = configureStore({
     reducer: {
         [errorApi.reducerPath]: errorApi.reducer,   // state.errorApi
+        [catalogApi.reducerPath]: catalogApi.reducer,
         counter: counterSlice.reducer,
         ui: uiSlice.reducer
     },
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(errorApi.middleware)
+        getDefaultMiddleware().concat(errorApi.middleware, catalogApi.middleware)
 })
 
 export type RootState = ReturnType<typeof store.getState>
