@@ -2,6 +2,7 @@ import { Box, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Typog
 import { useAppDispatch, useAppSelector } from '../../app/store/store';
 import type { ProductSort } from '../../app/models/productParams';
 import { setOrderBy } from './catalogSlice';
+import CatalogFilters from './CatalogFilters';
 
 const sortOptions: { value: ProductSort; label: string }[] = [
     { value: 'name', label: 'Alphabetical' },
@@ -29,6 +30,7 @@ export default function CatalogSort() {
                     </RadioGroup>
                 </FormControl>
             </Box>
+            <CatalogFilters />
             <Box sx={{ display: { xs: 'none', md: 'block' }, borderTop: 1, borderColor: 'divider', mt: 4, pt: 3 }}>
                 <Typography variant="h6" sx={{ mb: 1 }}>A little extra, on us.</Typography>
                 <Typography variant="body2" color="text.secondary">Delivery is free when your bag reaches $100.</Typography>
