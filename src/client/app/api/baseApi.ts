@@ -36,15 +36,15 @@ export const baseQueryWithErrorHandling = async (
         : result.error.status;
     const data = result.error.data as ErrorResponse;
 
+    const { silent } = (extraOptions ?? {}) as { silent?: boolean };
+    if (silent) return result;
+
     const { router } = await import("../routers/AppRoutes");
-    const options = extraOptions as { silent401?: boolean };
 
     switch (status) {
         case 400:
-            toast.error(getErrorMessage(data));
-            break;
         case 401:
-            if (!options.silent401) toast.error(getErrorMessage(data));
+            toast.error(getErrorMessage(data));
             break;
         case 404:
             router.navigate('/not-found');

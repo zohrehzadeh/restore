@@ -40,7 +40,7 @@ export const accountApi = createApi({
         }),
         userInfo: builder.query<User, void>({
             query: () => 'account/user-info',
-            extraOptions: { silent401: true },
+            extraOptions: { silent: true },
             providesTags: ['UserInfo']
         })
     })
