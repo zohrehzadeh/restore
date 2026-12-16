@@ -1,0 +1,62 @@
+import { AccountCircleOutlined, ListAlt, Logout } from '@mui/icons-material';
+import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
+import { useState } from 'react';
+import type { MouseEvent } from 'react';
+import { useLogoutMutation } from '../api/accountApi';
+import type { User } from '../models/user';
+
+export default function UserMenu({ user }: { user: User }) {
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [logout] = useLogoutMutation();
+    const open = Boolean(anchorEl);
+
+    const handleClick = (event: MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => setAnchorEl(null);
+
+    const handleLogout = async () => {
+        handleClose();
+        await logout();
+    };
+
+    return (
+        <div>
+            <IconButton
+                color="inherit"
+                onClick={handleClick}
+                aria-controls={open ? 'user-menu' : undefined}
+                aria-haspopup="true"
+                aria-expanded={open ? 'true' : undefined}
+                aria-label={`Account menu for ${user.email}`}
+            >
+                <AccountCircleOutlined />
+            </IconButton>
+            <Menu
+                id="user-menu"
+                anchorEl={anchorEl}
+                open={open}
+                onClose={handleClose}
+                slotProps={{ list: { 'aria-labelledby': 'user-menu-button' } }}
+                slots={{ transition: Fade }}
+                disableScrollLock
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <MenuItem disabled>
+                    <Typography variant="body2" color="text.secondary">{user.email}</Typography>
+                </MenuItem>
+                <Divider />
+                <MenuItem onClick={handleClose}>
+                    <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
+                    <ListItemText>Orders</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={handleLogout}>
+                    <ListItemIcon><Logout fontSize="small" /></ListItemIcon>
+                    <ListItemText>Logout</ListItemText>
+                </MenuItem>
+            </Menu>
+        </div>
+    );
+}

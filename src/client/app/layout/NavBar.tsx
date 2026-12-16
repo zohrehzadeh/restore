@@ -1,9 +1,11 @@
 import { DarkModeOutlined, LightModeOutlined, ShoppingBagOutlined, ArrowOutward } from '@mui/icons-material';
-import { AppBar, Badge, Box, Container, IconButton, LinearProgress, Stack, Toolbar, Tooltip, Typography } from '@mui/material';
+import { AppBar, Badge, Box, Button, Container, IconButton, LinearProgress, Stack, Toolbar, Tooltip, Typography } from '@mui/material';
 import { NavLink } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/store';
 import { setDarkMode } from './uiSlice';
 import { useFetchBasketQuery } from '../api/basketApi';
+import { useUserInfoQuery } from '../api/accountApi';
+import UserMenu from './UserMenu';
 
 const midLinks = [
     // { title: 'Home', path: '/' },
@@ -16,6 +18,7 @@ export default function NavBar() {
     const { isLoading, darkMode } = useAppSelector(state => state.ui);
     const dispatch = useAppDispatch();
     const { data: basket } = useFetchBasketQuery();
+    const { data: user } = useUserInfoQuery();
     const itemCount = basket?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
     return (
@@ -50,6 +53,15 @@ export default function NavBar() {
                                 <ShoppingBagOutlined sx={{ fontSize: 22 }} />
                             </Badge>
                         </IconButton>
+                        {user ? (
+                            <UserMenu user={user} />
+                        ) : (
+                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                                <Button component={NavLink} to="/login" color="inherit" size="small">Sign in</Button>
+                                <Button component={NavLink} to="/register" variant="outlined" color="inherit" size="small"
+                                    sx={{ borderColor: 'divider' }}>Register</Button>
+                            </Stack>
+                        )}
                     </Stack>
                 </Toolbar>
                 <Stack component="nav" aria-label="Mobile navigation" direction="row" spacing={3}

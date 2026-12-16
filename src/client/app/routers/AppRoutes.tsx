@@ -8,6 +8,8 @@ import ContactPage from "../../features/contact/ContactPage";
 import ServerError from "../errors/ServerError";
 import NotFound from "../errors/NotFound";
 import BasketPage from "../../features/basket/BasketPage";
+import LoginForm from "../../features/account/LoginForm";
+import RegisterForm from "../../features/account/RegisterForm";
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +22,8 @@ export const router = createBrowserRouter([
       { path: '/basket', element: <BasketPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/contact', element: <ContactPage /> },
+      { path: '/login', element: <LoginForm /> },
+      { path: '/register', element: <RegisterForm /> },
       {path: '/server-error', element: <ServerError />},
       {path: '/not-found', element: <NotFound />},
       {path: '*', element: <Navigate replace to='/not-found' />}  // catch-all
