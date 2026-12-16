@@ -2,12 +2,13 @@ import { AccountCircleOutlined, ListAlt, Logout } from '@mui/icons-material';
 import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
-import { useLogoutMutation } from '../api/accountApi';
+import { useLogoutMutation, useUserInfoQuery } from '../api/accountApi';
 import type { User } from '../models/user';
 
 export default function UserMenu({ user }: { user: User }) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [logout] = useLogoutMutation();
+    const { refetch } = useUserInfoQuery();
     const open = Boolean(anchorEl);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
@@ -18,7 +19,12 @@ export default function UserMenu({ user }: { user: User }) {
 
     const handleLogout = async () => {
         handleClose();
-        await logout();
+        try {
+            await logout().unwrap();
+            await refetch();
+        } catch (error) {
+            console.log(error);
+        }
     };
 
     return (

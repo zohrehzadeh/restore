@@ -20,7 +20,7 @@ export const store = configureStore({
         ui: uiSlice.reducer
     },
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(errorApi.middleware, catalogApi.middleware, basketApi.middleware, accountApi.middleware)
+        getDefaultMiddleware().concat(accountApi.middleware,errorApi.middleware, catalogApi.middleware, basketApi.middleware)
 })
 
 export type RootState = ReturnType<typeof store.getState>

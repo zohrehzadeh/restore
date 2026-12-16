@@ -1,5 +1,6 @@
 import { LocalShippingOutlined } from '@mui/icons-material';
-import { Box, Divider, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Divider, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { Link } from 'react-router-dom';
 import type { BasketItem } from '../../app/models/basket';
 
 const currency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
@@ -28,6 +29,12 @@ export default function OrderSummary({ items }: { items: BasketItem[] }) {
           <Typography variant="h6">Total</Typography>
           <Typography variant="h5" sx={{ fontVariantNumeric: 'tabular-nums' }}>{currency(subtotal + delivery)}</Typography>
         </Box>
+        <Button component={Link} to="/checkout" variant="contained" size="large" fullWidth>
+          Checkout
+        </Button>
+        <Button component={Link} to="/catalog" variant="text" fullWidth>
+          Continue shopping
+        </Button>
         <Box sx={{ bgcolor: 'action.hover', p: 2, borderRadius: 1 }}>
           <Box sx={{ display: 'flex', gap: 1, mb: 1.5 }}>
             <LocalShippingOutlined fontSize="small" sx={{ color: 'secondary.main' }} />

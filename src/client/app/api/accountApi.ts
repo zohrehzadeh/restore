@@ -1,49 +1,101 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithErrorHandling } from "./baseApi";
+import { baseQueryWithErrorHandling } from "../../app/api/baseApi";
+import type { LoginSchema } from "../../src/lib/loginSchema";
 import type { User } from "../models/user";
-
-export interface LoginCredentials {
-    email: string;
-    password: string;
-}
-
-export interface RegisterCredentials extends LoginCredentials {
-    displayName: string;
-}
+import type { Address } from "../models/address";
+import { toast } from "react-toastify";
+import { router } from "../routers/AppRoutes";
 
 export const accountApi = createApi({
     reducerPath: 'accountApi',
     baseQuery: baseQueryWithErrorHandling,
     tagTypes: ['UserInfo'],
     endpoints: (builder) => ({
-        login: builder.mutation<void, LoginCredentials>({
-            query: (credentials) => ({
-                url: 'login?useCookies=true',
-                method: 'POST',
-                body: credentials
-            }),
-            invalidatesTags: ['UserInfo']
+        login: builder.mutation<void, LoginSchema>({
+            query: (creds) => {
+                return {
+                    url: 'login?useCookies=true',
+                    method: 'POST',
+                    body: creds
+                }
+            },
+            async onQueryStarted(_, {dispatch, queryFulfilled}) {
+                try {
+                    await queryFulfilled;
+                    dispatch(accountApi.util.invalidateTags(['UserInfo']))
+                } catch (error) {
+                    console.log(error);
+                }
+            }
         }),
-        register: builder.mutation<void, RegisterCredentials>({
-            query: (creds) => ({
-                url: 'account/register',
-                method: 'POST',
-                body: creds
-            })
+        register: builder.mutation<void, object>({
+            query: (creds) => {
+                return {
+                    url: 'account/register',
+                    method: 'POST',
+                    body: creds
+                }
+            },
+            async onQueryStarted(_, {queryFulfilled}) {
+                try {
+                    await queryFulfilled;
+                    toast.success('Registration successful - you can now sign in!');
+                    router.navigate('/login');
+                } catch (error) {
+                    console.log(error);
+                    throw error;
+                }
+            }
+        }),
+        userInfo: builder.query<User, void>({
+            query: () => 'account/user-info',
+            extraOptions: { silent: true },
+            providesTags: ['UserInfo']
         }),
         logout: builder.mutation<void, void>({
             query: () => ({
                 url: 'account/logout',
                 method: 'POST'
             }),
-            invalidatesTags: ['UserInfo']
+            async onQueryStarted(_, {dispatch, queryFulfilled}) {
+                try {
+                    await queryFulfilled;
+                    dispatch(accountApi.util.invalidateTags(['UserInfo']));
+                    router.navigate('/');
+                } catch (error) {
+                    console.log(error);
+                }
+            }
         }),
-        userInfo: builder.query<User, void>({
-            query: () => 'account/user-info',
-            extraOptions: { silent: true },
-            providesTags: ['UserInfo']
+        fetchAddress: builder.query<Address, void>({
+            query: () => ({
+                url: 'account/address'
+            })
+        }),
+        updateUserAddress: builder.mutation<Address, Address>({
+            query: (address) => ({
+                url: 'account/address',
+                method: 'POST',
+                body: address
+            }),
+            onQueryStarted: async (address, {dispatch, queryFulfilled}) => {
+                const patchResult = dispatch(
+                    accountApi.util.updateQueryData('fetchAddress', undefined, (draft) => {
+                        Object.assign(draft, {...address})
+                    })
+                );
+
+                try {
+                    await queryFulfilled;
+                } catch (error) {
+                    patchResult.undo();
+                    console.log(error);
+                }
+            }
         })
     })
 });
 
-export const { useLoginMutation, useRegisterMutation, useLogoutMutation, useUserInfoQuery } = accountApi;
+export const {useLoginMutation, useRegisterMutation, useLogoutMutation, 
+    useUserInfoQuery, useLazyUserInfoQuery, useFetchAddressQuery, 
+    useUpdateUserAddressMutation} = accountApi;

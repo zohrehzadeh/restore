@@ -1,5 +1,5 @@
 import { Box, Button, Link, Paper, Stack, TextField, Typography } from '@mui/material';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../../app/api/accountApi';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,13 +9,14 @@ import type { LoginSchema } from '../../src/lib/loginSchema';
 export default function LoginForm() {
     const [login, { isLoading }] = useLoginMutation();
     const navigate = useNavigate();
+    const location = useLocation();
     const { register, handleSubmit, formState: { errors } } = useForm<LoginSchema>({
         mode: 'all',
         resolver: zodResolver(loginSchema)
     });
     const onSubmit = async (data: LoginSchema) => {
-        const result = await login(data);
-        if (!('error' in result)) navigate('/');
+        await login(data);
+        navigate(location.state?.from || '/catalog', { replace: true });
     };
 
     return (
