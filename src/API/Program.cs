@@ -1,5 +1,7 @@
 using API.Data;
+using API.Enteties;
 using API.Middleware;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,14 +13,22 @@ builder.Services.AddTransient<ExceptionMiddleware>();
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<StoreContext>("ecommercedb");
+builder.Services.AddIdentityApiEndpoints<User>(opt =>
+{
+    opt.User.RequireUniqueEmail = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<StoreContext>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 
 app.UseMiddleware<ExceptionMiddleware>();
-
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
-DbInitializer.Initialize(app);
+app.MapGroup("api").MapIdentityApi<User>(); //api/login, api/register, etc.
+await DbInitializer.Initialize(app);
 
 // In dev, forward anything that isn't an API endpoint to the Vite dev server
 if (app.Environment.IsDevelopment())

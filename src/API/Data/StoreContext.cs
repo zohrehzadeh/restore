@@ -1,12 +1,14 @@
 using API.Enteties;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data
 {
-    public class StoreContext(DbContextOptions<StoreContext> options) : DbContext(options)
+    public class StoreContext(DbContextOptions<StoreContext> options) : IdentityDbContext<User>(options)
     {
-        public DbSet<Product> Products => Set<Product>();
-        public DbSet<Basket> Baskets => Set<Basket>();
+        public required DbSet<Product> Products { get; set; }
+        public required DbSet<Basket> Baskets { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -27,6 +29,12 @@ namespace API.Data
             modelBuilder.Entity<BasketItem>()
                 .HasIndex(item => new { item.BasketId, item.ProductId })
                 .IsUnique();
+            modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
+            modelBuilder.Entity<IdentityRole>()
+            .HasData(
+                new IdentityRole { Id = "e069461a-10cf-4abf-9930-d070b2a7e40f", ConcurrencyStamp = "Member", Name = "Member", NormalizedName = "MEMBER" },
+                new IdentityRole { Id = "ed2e9149-fa53-484c-a93f-bd33f9e9cfc6", ConcurrencyStamp = "Admin", Name = "Admin", NormalizedName = "ADMIN" }
+            );
         }
     }
 }

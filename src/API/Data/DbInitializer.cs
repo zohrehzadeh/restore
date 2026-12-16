@@ -1,25 +1,50 @@
 using API.Enteties;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(WebApplication app)
+        public static async Task Initialize(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<StoreContext>() ?? throw new InvalidOperationException("StoreContext not found");
-            SeedData(context);
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            await SeedData(context, userManager);
         }
         
-        private static void SeedData(StoreContext context)
+        private static async Task SeedData(StoreContext context, UserManager<User> userManager)
         {
             context.Database.Migrate();
             if (context.Products.Any()) return;
+            if (!userManager.Users.Any())
+            {
+                var user = new User
+                {
+                    UserName = "bob@example.com",
+                    Email = "bob@example.com"
+                };
+                var result = await userManager.CreateAsync(user, "Pa$$w0rd");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(user, "Member");
+                }
+                var admin = new User
+                {
+                    UserName = "admin@example.com",
+                    Email = "admin@example.com"
+                };
+                var adminResult = await userManager.CreateAsync(admin, "Pa$$w0rd");
+                if (adminResult.Succeeded)
+                {
+                    await userManager.AddToRolesAsync(admin, ["Admin", "Member"]);
+                }
+            }
             
             var products = new List<Product>
             {
-                		new Product
+                new()
                 {
                     Name = "Angular Speedster Board 2000",
                     Description =

@@ -11,4 +11,114 @@ GET {{API_HostAddress}}/api/products/1
 Accept: application/json
 
 ###
+### Login
+# @name login
+POST {{API_HostAddress}}/api/login
+Content-Type: application/json
+
+{
+    "email": "bob@example.com",
+    "password": "Pa$$w0rd"
+}
+
+### Get account info
+GET {{API_HostAddress}}/api/manage/info
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Accept: application/json
+
+### Cookie login
+# @name cookieLogin
+POST {{API_HostAddress}}/api/login?useCookies=true
+Content-Type: application/json
+
+{
+    "email": "bob@example.com",
+    "password": "Pa$$w0rd"
+}
+
+### Get account info using cookies
+GET {{API_HostAddress}}/api/manage/info
+Accept: application/json
+
+### Register
+
+### empty password and empty email
+POST {{API_HostAddress}}/api/account/register
+Content-Type: application/json
+
+{
+    "displayName": "Alice",
+    "email": "",
+    "password": ""
+}
+
+### Complex password but empty email
+POST {{API_HostAddress}}/api/account/register
+Content-Type: application/json
+
+{
+    "displayName": "Alice",
+    "email": "",
+    "password": "Pa$w0rd"
+}
+
+### Register Simple case valid 
+POST {{API_HostAddress}}/api/account/register
+Content-Type: application/json
+
+{
+    "displayName": "Alice",
+    "email": "alice@example.com",
+    "password": "letmein"
+}
+
+###
+POST {{API_HostAddress}}/api/account/register
+Content-Type: application/json
+
+{
+    "displayName": "Alice",
+    "email": "alice2@example.com",
+    "password": "Password123!"
+}
+
+###
+# @name AdminLogin
+POST {{API_HostAddress}}/api/login
+Content-Type: application/json
+
+{
+    "email": "admin@example.com",
+    "password": "Pa$$w0rd"
+}
+
+### Get account info
+GET {{API_HostAddress}}/api/manage/info
+Authorization: Bearer {{AdminLogin.response.body.$.accessToken}}
+Accept: application/json
+
+### Get account info after logout (should fail)
+GET {{API_HostAddress}}/api/account/user-info
+Authorization: Bearer {{AdminLogin.response.body.$.accessToken}}
+Accept: application/json
+
+### Logout
+POST {{API_HostAddress}}/api/account/logout
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Accept: application/json
+
+### Add address
+POST {{API_HostAddress}}/api/account/address
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "name": "Bob Bobbity",
+    "line1": "100 Park Lane",
+    "city": "London",
+    "state": "London",
+    "postal_code": "SW1 1BD",
+    "country": "GB"
+}
+
 
