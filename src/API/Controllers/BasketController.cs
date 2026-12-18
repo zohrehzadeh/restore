@@ -2,12 +2,13 @@ using API.Data;
 using API.DTOs;
 using API.Enteties;
 using API.Extensions;
+using API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers
 {
-    public class BasketController(StoreContext context) : BaseApiController
+    public class BasketController(StoreContext context, PaymentsService paymentsService) : BaseApiController
     {
         private const string CookieName = "basketId";
 
@@ -15,6 +16,7 @@ namespace API.Controllers
         public async Task<ActionResult<BasketDto>> GetBasket()
         {
             var basket = await RetrieveBasket();
+            await ResetPaidBasket(basket);
             return basket == null
                 ? Ok(new BasketDto { BasketId = string.Empty })
                 : Ok(basket.ToDto());
@@ -29,6 +31,7 @@ namespace API.Controllers
             if (product == null) return NotFound();
 
             var basket = await RetrieveBasket();
+            await ResetPaidBasket(basket);
             var isNewBasket = basket == null;
             if (basket == null)
             {
@@ -64,11 +67,23 @@ namespace API.Controllers
             if (quantity <= 0) return BadRequest("Quantity must be greater than zero.");
 
             var basket = await RetrieveBasket();
+            await ResetPaidBasket(basket);
             if (basket == null) return NoContent();
 
             basket.RemoveItem(productId, quantity);
             await context.SaveChangesAsync();
             return NoContent();
+        }
+
+        private async Task ResetPaidBasket(Basket? basket)
+        {
+            if (string.IsNullOrWhiteSpace(basket?.PaymentIntentId) ||
+                !await paymentsService.IsPaymentIntentSucceeded(basket.PaymentIntentId)) return;
+
+            basket.Items.Clear();
+            basket.PaymentIntentId = null;
+            basket.ClientSecret = null;
+            await context.SaveChangesAsync();
         }
 
         private async Task<Basket?> RetrieveBasket()

@@ -5,39 +5,70 @@ namespace API.Services
 {
     public class PaymentsService(IConfiguration config)
     {
-        public async Task<PaymentIntent> CreateOrUpdatePaymentIntent(Basket basket)
+        private static readonly string[] UpdatableStatuses =
+            ["requires_payment_method", "requires_confirmation", "requires_action"];
+
+        private PaymentIntentService CreateService()
         {
             var secretKey = config["StripeSettings:SecretKey"];
 
             if (string.IsNullOrWhiteSpace(secretKey))
                 throw new InvalidOperationException("Stripe secret key is not configured.");
 
-            var client = new StripeClient(secretKey);
-            var service = new PaymentIntentService(client);
+            return new PaymentIntentService(new StripeClient(secretKey));
+        }
 
+        public async Task<PaymentIntent?> GetPaymentIntent(string paymentIntentId)
+        {
+            try
+            {
+                return await CreateService().GetAsync(paymentIntentId);
+            }
+            catch (StripeException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<bool> IsPaymentIntentSucceeded(string paymentIntentId) =>
+            (await GetPaymentIntent(paymentIntentId))?.Status == "succeeded";
+
+        public async Task<PaymentIntent> CreateOrUpdatePaymentIntent(Basket basket)
+        {
+            var service = CreateService();
             var subtotal = basket.Items.Sum(item => item.Product.Price * item.Quantity);
             var deliveryFee = subtotal >= 10000 ? 0 : 500;
             var amount = subtotal + deliveryFee;
 
-            if (string.IsNullOrWhiteSpace(basket.PaymentIntentId))
+            if (!string.IsNullOrWhiteSpace(basket.PaymentIntentId))
             {
-                return await service.CreateAsync(new PaymentIntentCreateOptions
+                PaymentIntent? existing = null;
+                try
                 {
-                    Amount = amount,
-                    Currency = "usd",
-                    AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
-                    {
-                        Enabled = true
-                    }
-                });
+                    existing = await service.GetAsync(basket.PaymentIntentId);
+                }
+                catch (StripeException)
+                {
+                    existing = null;
+                }
+
+                if (existing != null && UpdatableStatuses.Contains(existing.Status))
+                {
+                    return await service.UpdateAsync(
+                        basket.PaymentIntentId,
+                        new PaymentIntentUpdateOptions { Amount = amount });
+                }
             }
 
-            return await service.UpdateAsync(
-                basket.PaymentIntentId,
-                new PaymentIntentUpdateOptions
+            return await service.CreateAsync(new PaymentIntentCreateOptions
+            {
+                Amount = amount,
+                Currency = "usd",
+                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
                 {
-                    Amount = amount
-                });
+                    Enabled = true
+                }
+            });
         }
     }
 }

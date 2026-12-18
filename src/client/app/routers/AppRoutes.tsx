@@ -11,6 +11,8 @@ import BasketPage from "../../features/basket/BasketPage";
 import LoginForm from "../../features/account/LoginForm";
 import RegisterForm from "../../features/account/RegisterForm";
 import RequireAuth from "./RequireAuth";
+import CheckoutPage from "../../features/checkout/CheckoutPage";
+import CheckoutSuccess from "../../features/checkout/CheckoutSuccess";
 
 export const router = createBrowserRouter([
   {
@@ -18,7 +20,8 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       {element: <RequireAuth />, children: [
-        {path: 'checkout', element: <div>Checkout</div>}
+        {path: 'checkout', element: <CheckoutPage />},
+        {path: 'checkout/success', element: <CheckoutSuccess />}
       ]},
       { path: '', element: <HomePage /> },
       { path: '/catalog', element: <Catalog /> },

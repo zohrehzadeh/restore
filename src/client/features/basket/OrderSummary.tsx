@@ -3,11 +3,10 @@ import { Box, Button, Divider, LinearProgress, Paper, Stack, Typography } from '
 import { Link } from 'react-router-dom';
 import type { BasketItem } from '../../app/models/basket';
 
-const currency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
+import { currencyFormat as currency, getBasketTotals } from './basketUtils';
 
-export default function OrderSummary({ items }: { items: BasketItem[] }) {
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const delivery = subtotal > 0 && subtotal < 10000 ? 500 : 0;
+export default function OrderSummary({ items, checkout = false, disabled = false }: { items: BasketItem[]; checkout?: boolean; disabled?: boolean }) {
+  const { subtotal, delivery } = getBasketTotals(items);
 
   return (
     <Paper sx={{ p: { xs: 3, lg: 4 }, border: 1, borderColor: 'divider', position: { md: 'sticky' }, top: 145 }}>
@@ -29,10 +28,10 @@ export default function OrderSummary({ items }: { items: BasketItem[] }) {
           <Typography variant="h6">Total</Typography>
           <Typography variant="h5" sx={{ fontVariantNumeric: 'tabular-nums' }}>{currency(subtotal + delivery)}</Typography>
         </Box>
-        <Button component={Link} to="/checkout" variant="contained" size="large" fullWidth>
+        {!checkout && <Button component={Link} to="/checkout" variant="contained" size="large" fullWidth disabled={items.length === 0}>
           Checkout
-        </Button>
-        <Button component={Link} to="/catalog" variant="text" fullWidth>
+        </Button>}
+        <Button component={Link} to="/catalog" variant="text" fullWidth disabled={disabled}>
           Continue shopping
         </Button>
         <Box sx={{ bgcolor: 'action.hover', p: 2, borderRadius: 1 }}>

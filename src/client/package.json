@@ -17,6 +17,8 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@reduxjs/toolkit": "^2.16.0",
+    "@stripe/react-stripe-js": "^8.0.1",
+    "@stripe/stripe-js": "^10.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",

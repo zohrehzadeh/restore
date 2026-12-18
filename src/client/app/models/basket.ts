@@ -10,5 +10,7 @@ export type BasketItem = {
 
 export type Basket = {
     basketId: string;
+    paymentIntentId?: string | null;
+    clientSecret?: string | null;
     items: BasketItem[];
 };

@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { startLoading, stopLoading } from "../layout/uiSlice";
 
 const customBaseQuery = fetchBaseQuery({
-    baseUrl: 'https://localhost:5001/api',
+    baseUrl: '/api',
     credentials: 'include'
 });
 

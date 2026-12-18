@@ -9,7 +9,7 @@ import { router } from "../routers/AppRoutes";
 export const accountApi = createApi({
     reducerPath: 'accountApi',
     baseQuery: baseQueryWithErrorHandling,
-    tagTypes: ['UserInfo'],
+    tagTypes: ['UserInfo', 'UserAddress'],
     endpoints: (builder) => ({
         login: builder.mutation<void, LoginSchema>({
             query: (creds) => {
@@ -22,7 +22,7 @@ export const accountApi = createApi({
             async onQueryStarted(_, {dispatch, queryFulfilled}) {
                 try {
                     await queryFulfilled;
-                    dispatch(accountApi.util.invalidateTags(['UserInfo']))
+                    dispatch(accountApi.util.invalidateTags(['UserInfo', 'UserAddress']))
                 } catch (error) {
                     console.log(error);
                 }
@@ -60,17 +60,18 @@ export const accountApi = createApi({
             async onQueryStarted(_, {dispatch, queryFulfilled}) {
                 try {
                     await queryFulfilled;
-                    dispatch(accountApi.util.invalidateTags(['UserInfo']));
+                    dispatch(accountApi.util.invalidateTags(['UserInfo', 'UserAddress']));
                     router.navigate('/');
                 } catch (error) {
                     console.log(error);
                 }
             }
         }),
-        fetchAddress: builder.query<Address, void>({
+        fetchAddress: builder.query<Address | null, void>({
             query: () => ({
                 url: 'account/address'
-            })
+            }),
+            providesTags: ['UserAddress']
         }),
         updateUserAddress: builder.mutation<Address, Address>({
             query: (address) => ({
@@ -78,18 +79,12 @@ export const accountApi = createApi({
                 method: 'POST',
                 body: address
             }),
-            onQueryStarted: async (address, {dispatch, queryFulfilled}) => {
-                const patchResult = dispatch(
-                    accountApi.util.updateQueryData('fetchAddress', undefined, (draft) => {
-                        Object.assign(draft, {...address})
-                    })
-                );
-
+            onQueryStarted: async (_, {dispatch, queryFulfilled}) => {
                 try {
-                    await queryFulfilled;
-                } catch (error) {
-                    patchResult.undo();
-                    console.log(error);
+                    const { data } = await queryFulfilled;
+                    dispatch(accountApi.util.upsertQueryData('fetchAddress', undefined, data));
+                } catch {
+                    return;
                 }
             }
         })
