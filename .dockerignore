@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/bin
+**/obj
+**/node_modules
+src/client
+secrets
+*.slnx
+AppHost
+k8s
+docker-compose.yml

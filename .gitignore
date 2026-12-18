@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 API/appsettings.json
+
+# Local secret files mounted into containers (Docker secrets / K8s volume)
+secrets/

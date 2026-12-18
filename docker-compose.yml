@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    env_file: .env
+    ports:
+      - "32772:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommercedb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: src/API/Dockerfile
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./src/client
+      dockerfile: Dockerfile
+    ports:
+      - "5001:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

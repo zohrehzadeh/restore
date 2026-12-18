@@ -38,6 +38,32 @@
       }
     },
     {
+      "label": "run containers",
+      "type": "shell",
+      "command": "docker.exe compose up --build",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "stop containers",
+      "type": "shell",
+      "command": "docker.exe compose down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
         "label": "build",
         "command": "dotnet",
         "type": "process",
