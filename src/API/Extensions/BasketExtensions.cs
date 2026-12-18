@@ -8,7 +8,9 @@ namespace API.Extensions
         public static BasketDto ToDto(this Basket basket) => new()
         {
             BasketId = basket.BasketId,
-            Items = basket.Items.Select(item => new BasketItemDto
+            PaymentIntentId = basket.PaymentIntentId,
+            ClientSecret = basket.ClientSecret,
+            Items = [.. basket.Items.Select(item => new BasketItemDto
             {
                 ProductId = item.ProductId,
                 Name = item.Product.Name,
@@ -17,7 +19,7 @@ namespace API.Extensions
                 Brand = item.Product.Brand,
                 Type = item.Product.Type,
                 Quantity = item.Quantity
-            }).ToList()
+            })]
         };
     }
 }

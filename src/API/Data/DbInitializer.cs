@@ -9,39 +9,77 @@ namespace API.Data
         public static async Task Initialize(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<StoreContext>() ?? throw new InvalidOperationException("StoreContext not found");
+            var context = scope.ServiceProvider.GetRequiredService<StoreContext>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-            await SeedData(context, userManager);
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            await context.Database.MigrateAsync();
+            await SeedUsersAsync(userManager, roleManager, app.Configuration, app.Environment, app.Logger);
+            await SeedProductsAsync(context);
         }
-        
-        private static async Task SeedData(StoreContext context, UserManager<User> userManager)
+
+        private static async Task SeedUsersAsync(UserManager<User> userManager, RoleManager<IdentityRole> roleManager,
+            IConfiguration config, IWebHostEnvironment env, ILogger logger)
         {
-            context.Database.Migrate();
-            if (context.Products.Any()) return;
-            if (!userManager.Users.Any())
+            foreach (var role in new[] { "Admin", "Member" })
             {
-                var user = new User
-                {
-                    UserName = "bob@example.com",
-                    Email = "bob@example.com"
-                };
-                var result = await userManager.CreateAsync(user, "Pa$$w0rd");
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(user, "Member");
-                }
-                var admin = new User
-                {
-                    UserName = "admin@example.com",
-                    Email = "admin@example.com"
-                };
-                var adminResult = await userManager.CreateAsync(admin, "Pa$$w0rd");
-                if (adminResult.Succeeded)
-                {
-                    await userManager.AddToRolesAsync(admin, ["Admin", "Member"]);
-                }
+                if (await roleManager.RoleExistsAsync(role)) continue;
+                var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
+                if (!roleResult.Succeeded)
+                    logger.LogError("Failed to create role {Role}: {Errors}", role, Errors(roleResult));
             }
-            
+
+            await SeedUserAsync(userManager, config, env, logger,
+                emailKey: "SeedData:AdminEmail",
+                passwordKey: "SeedData:AdminPassword",
+                defaultEmail: "admin@example.com",
+                roles: ["Admin", "Member"]);
+
+            await SeedUserAsync(userManager, config, env, logger,
+                emailKey: "SeedData:MemberEmail",
+                passwordKey: "SeedData:MemberPassword",
+                defaultEmail: "bob@example.com",
+                roles: ["Member"]);
+        }
+
+        private static async Task SeedUserAsync(UserManager<User> userManager, IConfiguration config,
+            IWebHostEnvironment env, ILogger logger, string emailKey, string passwordKey, string defaultEmail, string[] roles)
+        {
+            var email = config[emailKey] ?? defaultEmail;
+            var password = config[passwordKey];
+
+            if (string.IsNullOrEmpty(password))
+            {
+                if (!env.IsDevelopment())
+                {
+                    logger.LogWarning("Skipping seed user {Email}: {Key} is not configured. Set it via environment variables or a secrets store.", email, passwordKey);
+                    return;
+                }
+                password = "Pa$$w0rd"; // dev-only fallback, never used outside Development
+            }
+
+            if (await userManager.FindByEmailAsync(email) is not null) return;
+
+            var user = new User { UserName = email, Email = email, EmailConfirmed = true };
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                logger.LogError("Failed to create seed user {Email}: {Errors}", email, Errors(result));
+                return;
+            }
+
+            var roleResult = await userManager.AddToRolesAsync(user, roles);
+            if (!roleResult.Succeeded)
+                logger.LogError("Failed to assign roles {Roles} to {Email}: {Errors}", string.Join(", ", roles), email, Errors(roleResult));
+        }
+
+        private static string Errors(IdentityResult result) =>
+            string.Join(", ", result.Errors.Select(e => e.Description));
+
+        private static async Task SeedProductsAsync(StoreContext context)
+        {
+            if (await context.Products.AnyAsync()) return;
+
             var products = new List<Product>
             {
                 new()
@@ -242,8 +280,8 @@ namespace API.Data
                 }
             };
             
-            context.Products.AddRange(products);
-            context.SaveChanges();
+            await context.Products.AddRangeAsync(products);
+            await context.SaveChangesAsync();
         }
     }
 }

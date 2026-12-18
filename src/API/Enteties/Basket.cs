@@ -2,10 +2,11 @@ namespace API.Enteties
 {
     public class Basket
     {
-        public int Id { get; set; }
+       public int Id { get; set; }
         public string BasketId { get; set; } = Guid.NewGuid().ToString();
-        public List<BasketItem> Items { get; set; } = [];
-
+        public string? PaymentIntentId { get; set; }
+        public string? ClientSecret { get; set; }
+        public List<BasketItem> Items { get; set; } = [];   
         public void AddItem(Product product, int quantity)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
