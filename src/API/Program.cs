@@ -1,14 +1,18 @@
 using API.Data;
 using API.Enteties;
 using API.Middleware;
+using API.Services;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
 builder.Services.AddTransient<ExceptionMiddleware>();
+builder.Services.AddScoped<PaymentsService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 builder.AddServiceDefaults();

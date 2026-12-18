@@ -120,5 +120,18 @@ Content-Type: application/json
     "postal_code": "SW1 1BD",
     "country": "GB"
 }
+### Add item to basket
+POST {{API_HostAddress}}/api/basket?productId=1&quantity=1
+
+### Create payment intent
+POST {{API_HostAddress}}/api/payments
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Accept: application/json
+
+### Create payment intent using cookies (equivalent of fetch with credentials: 'include')
+# Run "Cookie login" first and make sure a basketId cookie has been set
+POST {{API_HostAddress}}/api/payments
+Accept: application/json
+
 
 
