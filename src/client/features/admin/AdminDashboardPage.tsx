@@ -1,12 +1,15 @@
 import { Inventory2Outlined, ListAlt, PeopleOutlined, WarningAmberOutlined } from '@mui/icons-material';
 import { Alert, Box, Button, Chip, Paper, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useFetchAdminDashboardQuery, useFetchAuditLogQuery } from '../../app/api/adminApi';
+import { formatDateTime } from '../../src/i18n/format';
 import { currencyFormat } from '../basket/basketUtils';
 
 export default function AdminDashboardPage() {
     const { data, isLoading, isError, refetch } = useFetchAdminDashboardQuery();
     const { data: auditLogs } = useFetchAuditLogQuery();
+    const { t } = useTranslation();
 
     if (isLoading) {
         return <Box>{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} height={90} sx={{ mb: 1 }} />)}</Box>;
@@ -14,30 +17,30 @@ export default function AdminDashboardPage() {
 
     if (isError || !data) {
         return (
-            <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>Retry</Button>}>
-                Could not load the admin dashboard.
+            <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t('common.retry')}</Button>}>
+                {t('admin.loadDashboardError')}
             </Alert>
         );
     }
 
     const cards = [
-        { label: 'Revenue', value: currencyFormat(data.revenue) },
-        { label: 'Payment mismatches', value: data.paymentMismatchCount, warning: data.paymentMismatchCount > 0 },
-        { label: 'Payment failures', value: data.paymentFailedCount },
-        { label: 'Inactive products', value: data.inactiveProductCount }
+        { label: t('admin.revenue'), value: currencyFormat(data.revenue) },
+        { label: t('admin.paymentMismatches'), value: data.paymentMismatchCount, warning: data.paymentMismatchCount > 0 },
+        { label: t('admin.paymentFailures'), value: data.paymentFailedCount },
+        { label: t('admin.inactiveProducts'), value: data.inactiveProductCount }
     ];
 
     return (
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3, flexWrap: 'wrap' }}>
                 <Box>
-                    <Typography variant="h4" component="h1">Admin dashboard</Typography>
-                    <Typography variant="body2" color="text.secondary">Operational metrics and recent sensitive actions.</Typography>
+                    <Typography variant="h4" component="h1">{t('admin.dashboardTitle')}</Typography>
+                    <Typography variant="body2" color="text.secondary">{t('admin.dashboardSubtitle')}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                    <Button component={Link} to="/admin/orders" startIcon={<ListAlt />} variant="outlined">Orders</Button>
-                    <Button component={Link} to="/inventory" startIcon={<Inventory2Outlined />} variant="outlined">Inventory</Button>
-                    <Button component={Link} to="/admin/users" startIcon={<PeopleOutlined />} variant="outlined">Users</Button>
+                    <Button component={Link} to="/admin/orders" startIcon={<ListAlt />} variant="outlined">{t('common.orders')}</Button>
+                    <Button component={Link} to="/inventory" startIcon={<Inventory2Outlined />} variant="outlined">{t('common.inventory')}</Button>
+                    <Button component={Link} to="/admin/users" startIcon={<PeopleOutlined />} variant="outlined">{t('common.users')}</Button>
                 </Box>
             </Box>
 
@@ -55,14 +58,14 @@ export default function AdminDashboardPage() {
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '2fr 1fr' }, gap: 2, mb: 3 }}>
                 <TableContainer component={Paper}>
-                    <Typography variant="h6" sx={{ p: 2, pb: 0 }}>Recent orders</Typography>
+                    <Typography variant="h6" sx={{ p: 2, pb: 0 }}>{t('admin.recentOrders')}</Typography>
                     <Table size="small">
                         <TableHead>
                             <TableRow>
-                                <TableCell>Order</TableCell>
-                                <TableCell>Customer</TableCell>
-                                <TableCell>Status</TableCell>
-                                <TableCell align="right">Total</TableCell>
+                                <TableCell>{t('common.order')}</TableCell>
+                                <TableCell>{t('common.customer')}</TableCell>
+                                <TableCell>{t('common.status')}</TableCell>
+                                <TableCell align="right">{t('common.total')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -70,7 +73,7 @@ export default function AdminDashboardPage() {
                                 <TableRow key={order.id} hover>
                                     <TableCell>#{order.id}</TableCell>
                                     <TableCell>{order.buyerEmail}</TableCell>
-                                    <TableCell><Chip size="small" label={order.orderStatus} color={order.orderStatus === 'PaymentMismatch' ? 'warning' : 'default'} /></TableCell>
+                                    <TableCell><Chip size="small" label={t(`orderStatus.${order.orderStatus}`, { defaultValue: order.orderStatus })} color={order.orderStatus === 'PaymentMismatch' ? 'warning' : 'default'} /></TableCell>
                                     <TableCell align="right">{currencyFormat(order.total)}</TableCell>
                                 </TableRow>
                             ))}
@@ -79,17 +82,17 @@ export default function AdminDashboardPage() {
                 </TableContainer>
 
                 <TableContainer component={Paper}>
-                    <Typography variant="h6" sx={{ p: 2, pb: 0 }}>Low stock</Typography>
+                    <Typography variant="h6" sx={{ p: 2, pb: 0 }}>{t('admin.lowStock')}</Typography>
                     <Table size="small">
                         <TableHead>
                             <TableRow>
-                                <TableCell>Product</TableCell>
-                                <TableCell align="right">Qty</TableCell>
+                                <TableCell>{t('common.product')}</TableCell>
+                                <TableCell align="right">{t('admin.qty')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {data.lowStockProducts.length === 0 ? (
-                                <TableRow><TableCell colSpan={2}>No low-stock products.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={2}>{t('admin.noLowStock')}</TableCell></TableRow>
                             ) : data.lowStockProducts.map(product => (
                                 <TableRow key={product.id} hover>
                                     <TableCell>{product.name}</TableCell>
@@ -102,21 +105,21 @@ export default function AdminDashboardPage() {
             </Box>
 
             <TableContainer component={Paper}>
-                <Typography variant="h6" sx={{ p: 2, pb: 0 }}>Recent audit events</Typography>
+                <Typography variant="h6" sx={{ p: 2, pb: 0 }}>{t('admin.recentAudit')}</Typography>
                 <Table size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell>Time</TableCell>
-                            <TableCell>Actor</TableCell>
-                            <TableCell>Action</TableCell>
-                            <TableCell>Entity</TableCell>
-                            <TableCell>Details</TableCell>
+                            <TableCell>{t('admin.time')}</TableCell>
+                            <TableCell>{t('admin.actor')}</TableCell>
+                            <TableCell>{t('admin.action')}</TableCell>
+                            <TableCell>{t('admin.entity')}</TableCell>
+                            <TableCell>{t('common.details')}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {(auditLogs ?? []).slice(0, 10).map(log => (
                             <TableRow key={log.id} hover>
-                                <TableCell>{new Date(log.createdAt).toLocaleString()}</TableCell>
+                                <TableCell>{formatDateTime(log.createdAt)}</TableCell>
                                 <TableCell>{log.actorEmail}</TableCell>
                                 <TableCell>{log.action}</TableCell>
                                 <TableCell>{log.entityName} #{log.entityId}</TableCell>

@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { useForm, useWatch, type Resolver } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useCreateProductMutation, useUpdateProductMutation } from '../../app/api/adminApi';
 import { useFetchFiltersQuery } from '../../app/api/CatalogApi';
@@ -18,10 +19,23 @@ type Props = {
 };
 
 export default function ProductForm({ product, onCancel, onSaved }: Props) {
+    const { t } = useTranslation();
+    const schema = createProductSchema({
+        productImageRequired: t('validation.productImageRequired'),
+        productImageSize: t('validation.productImageSize'),
+        productImageType: t('validation.productImageType'),
+        productNameMin: t('validation.productNameMin'),
+        productDescriptionMin: t('validation.productDescriptionMin'),
+        productPriceMin: t('validation.productPriceMin'),
+        typeRequired: t('validation.typeRequired'),
+        brandRequired: t('validation.brandRequired'),
+        quantityNegative: t('validation.quantityNegative'),
+        provideImage: t('validation.provideImage')
+    });
     const { control, handleSubmit, reset, formState: { isSubmitting } } =
         useForm<CreateProductSchema>({
             mode: 'onTouched',
-            resolver: zodResolver(createProductSchema) as unknown as Resolver<CreateProductSchema>,
+            resolver: zodResolver(schema) as unknown as Resolver<CreateProductSchema>,
             defaultValues: {
                 name: product?.name ?? '',
                 description: product?.description ?? '',
@@ -77,7 +91,7 @@ export default function ProductForm({ product, onCancel, onSaved }: Props) {
             if (product) await updateProduct({ id: product.id, data: formData }).unwrap();
             else await createProduct(formData).unwrap();
 
-            toast.success(`Product ${product ? 'updated' : 'created'} successfully.`);
+            toast.success(t('admin.productSaved', { action: t(product ? 'admin.productUpdated' : 'admin.productCreated') }));
             onSaved();
         } catch {
             return;
@@ -88,20 +102,20 @@ export default function ProductForm({ product, onCancel, onSaved }: Props) {
         <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ p: { xs: 2, md: 1 } }}>
             <Stack spacing={3}>
                 <Box>
-                    <Typography variant="h5" component="h2">Product details</Typography>
+                    <Typography variant="h5" component="h2">{t('admin.productDetails')}</Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        {product ? 'Update the product and optionally replace its image.' : 'Create a product and upload its image.'}
+                        {product ? t('admin.productFormEditSubtitle') : t('admin.productFormCreateSubtitle')}
                     </Typography>
                 </Box>
 
-                <AppTextInput control={control} name="name" label="Product name" required />
+                <AppTextInput control={control} name="name" label={t('admin.productName')} required />
 
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
                     <AppSelectInput
                         items={filters?.brands ?? []}
                         control={control}
                         name="brand"
-                        label="Brand"
+                        label={t('common.brand')}
                         disabled={filtersLoading || filtersError}
                         required
                     />
@@ -109,21 +123,21 @@ export default function ProductForm({ product, onCancel, onSaved }: Props) {
                         items={filters?.types ?? []}
                         control={control}
                         name="type"
-                        label="Type"
+                        label={t('common.type')}
                         disabled={filtersLoading || filtersError}
                         required
                     />
                 </Box>
 
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                    <AppTextInput control={control} name="price" label="Price in cents" type="number" required />
-                    <AppTextInput control={control} name="quantity" label="Quantity in stock" type="number" required />
+                    <AppTextInput control={control} name="price" label={t('admin.priceInCents')} type="number" required />
+                    <AppTextInput control={control} name="quantity" label={t('admin.quantityInStock')} type="number" required />
                 </Box>
 
                 <AppTextInput
                     control={control}
                     name="description"
-                    label="Description"
+                    label={t('admin.description')}
                     multiline
                     rows={4}
                     required
@@ -140,7 +154,7 @@ export default function ProductForm({ product, onCancel, onSaved }: Props) {
                         <Box
                             component="img"
                             src={watchFile?.preview ?? product?.pictureUrl}
-                            alt={`${product?.name ?? 'Product'} preview`}
+                            alt={t('admin.imagePreviewAlt', { name: product?.name ?? t('admin.defaultProductName') })}
                             sx={{
                                 width: '100%',
                                 maxHeight: 220,
@@ -155,10 +169,10 @@ export default function ProductForm({ product, onCancel, onSaved }: Props) {
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
                     <Button onClick={onCancel} variant="outlined" color="inherit" disabled={isSubmitting}>
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                     <Button type="submit" variant="contained" loading={isSubmitting}>
-                        {product ? 'Save changes' : 'Create product'}
+                        {product ? t('common.saveChanges') : t('common.createProduct')}
                     </Button>
                 </Box>
             </Stack>

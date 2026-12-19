@@ -2,6 +2,7 @@ import { AccountCircleOutlined, DashboardOutlined, Inventory2Outlined, ListAlt, 
 import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useLogoutMutation, useUserInfoQuery } from '../api/accountApi';
 import type { User } from '../models/user';
@@ -10,6 +11,7 @@ export default function UserMenu({ user }: { user: User }) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [logout] = useLogoutMutation();
     const { refetch } = useUserInfoQuery();
+    const { t } = useTranslation();
     const open = Boolean(anchorEl);
 
     const handleClick = (event: MouseEvent<HTMLElement>) => {
@@ -36,7 +38,7 @@ export default function UserMenu({ user }: { user: User }) {
                 aria-controls={open ? 'user-menu' : undefined}
                 aria-haspopup="true"
                 aria-expanded={open ? 'true' : undefined}
-                aria-label={`Account menu for ${user.email}`}
+                aria-label={t('nav.accountMenu', { email: user.email })}
             >
                 <AccountCircleOutlined />
             </IconButton>
@@ -57,31 +59,31 @@ export default function UserMenu({ user }: { user: User }) {
                 <Divider />
                 <MenuItem component={Link} to="/orders" onClick={handleClose}>
                     <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
-                    <ListItemText>Orders</ListItemText>
+                    <ListItemText>{t('common.orders')}</ListItemText>
                 </MenuItem>
                 {user.roles.includes('Admin') && (
                     <div>
                         <MenuItem component={Link} to="/admin" onClick={handleClose}>
                             <ListItemIcon><DashboardOutlined fontSize="small" /></ListItemIcon>
-                            <ListItemText>Admin dashboard</ListItemText>
+                            <ListItemText>{t('nav.adminDashboard')}</ListItemText>
                         </MenuItem>
                         <MenuItem component={Link} to="/admin/orders" onClick={handleClose}>
                             <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
-                            <ListItemText>Order operations</ListItemText>
+                            <ListItemText>{t('nav.orderOperations')}</ListItemText>
                         </MenuItem>
                         <MenuItem component={Link} to="/inventory" onClick={handleClose}>
                             <ListItemIcon><Inventory2Outlined fontSize="small" /></ListItemIcon>
-                            <ListItemText>Inventory</ListItemText>
+                            <ListItemText>{t('common.inventory')}</ListItemText>
                         </MenuItem>
                         <MenuItem component={Link} to="/admin/users" onClick={handleClose}>
                             <ListItemIcon><PeopleOutlined fontSize="small" /></ListItemIcon>
-                            <ListItemText>Users</ListItemText>
+                            <ListItemText>{t('common.users')}</ListItemText>
                         </MenuItem>
                     </div>
                 )}
                 <MenuItem onClick={handleLogout}>
                     <ListItemIcon><Logout fontSize="small" /></ListItemIcon>
-                    <ListItemText>Logout</ListItemText>
+                    <ListItemText>{t('nav.logout')}</ListItemText>
                 </MenuItem>
             </Menu>
         </div>

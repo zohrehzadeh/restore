@@ -1,17 +1,24 @@
 import { Box, Button, Link, Paper, Stack, TextField, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useRegisterMutation } from '../../app/api/accountApi';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema } from '../../src/lib/registerSchema';
+import { createRegisterSchema } from '../../src/lib/registerSchema';
 import type { RegisterSchema } from '../../src/lib/registerSchema';
 
 export default function RegisterForm() {
     const [registerAccount, { isLoading }] = useRegisterMutation();
     const navigate = useNavigate();
+    const { t } = useTranslation();
+    const schema = createRegisterSchema({
+        displayNameRequired: t('validation.displayNameRequired'),
+        emailInvalid: t('validation.emailInvalid'),
+        passwordMin: t('validation.passwordMin')
+    });
     const { register, handleSubmit, setError, formState: { errors,isValid } } = useForm<RegisterSchema>({
         mode: 'all',
-        resolver: zodResolver(registerSchema)
+        resolver: zodResolver(schema)
     });
     const onSubmit = async (data: RegisterSchema) => {
         try {
@@ -38,29 +45,29 @@ export default function RegisterForm() {
                 sx={{ width: '100%', maxWidth: 420, p: { xs: 3, md: 4 }, borderRadius: 2 }}>
                 <Stack spacing={3}>
                     <Box>
-                        <Typography variant="h4" component="h1">Create account</Typography>
+                        <Typography variant="h4" component="h1">{t('auth.registerTitle')}</Typography>
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                            Join us to start shopping.
+                            {t('auth.registerSubtitle')}
                         </Typography>
                     </Box>
-                    <TextField label="Display name" required fullWidth autoComplete="name"
+                    <TextField label={t('auth.displayName')} required fullWidth autoComplete="name"
                         {...register('displayName')}
                         error={!!errors.displayName}
                         helperText={errors.displayName?.message} />
-                    <TextField label="Email" type="email" required fullWidth autoComplete="email"
+                    <TextField label={t('common.email')} type="email" required fullWidth autoComplete="email"
                         {...register('email')}
                         error={!!errors.email}
                         helperText={errors.email?.message} />
-                    <TextField label="Password" type="password" required fullWidth autoComplete="new-password"
+                    <TextField label={t('auth.password')} type="password" required fullWidth autoComplete="new-password"
                         {...register('password')}
                         error={!!errors.password}
                         helperText={errors.password?.message} />
                     <Button type="submit" variant="contained" size="large" disabled={isLoading || !isValid}>
-                        {isLoading ? 'Creating account…' : 'Create account'}
+                        {isLoading ? t('auth.creating') : t('auth.registerTitle')}
                     </Button>
                     <Typography variant="body2" color="text.secondary">
-                        Already have an account?{' '}
-                        <Link component={RouterLink} to="/login" color="secondary.main">Sign in</Link>
+                        {t('auth.haveAccount')}{' '}
+                        <Link component={RouterLink} to="/login" color="secondary.main">{t('auth.signInTitle')}</Link>
                     </Typography>
                 </Stack>
             </Paper>

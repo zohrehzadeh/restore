@@ -1,4 +1,5 @@
 import { Box, Checkbox, FormControl, FormControlLabel, FormGroup, FormLabel } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { useFetchFiltersQuery } from '../../app/api/CatalogApi';
 import { useAppDispatch, useAppSelector } from '../../app/store/store';
 import { setTypes } from './catalogSlice';
@@ -7,6 +8,7 @@ export default function CatalogFilters() {
     const { data: filters } = useFetchFiltersQuery();
     const types = useAppSelector(state => state.catalog.types);
     const dispatch = useAppDispatch();
+    const { t } = useTranslation();
 
     if (!filters?.types.length) return null;
 
@@ -21,7 +23,7 @@ export default function CatalogFilters() {
     return (
         <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 4, pt: 3 }}>
             <FormControl fullWidth>
-                <FormLabel id="catalog-types-label" sx={{ mb: 1.5 }}>Product type</FormLabel>
+                <FormLabel id="catalog-types-label" sx={{ mb: 1.5 }}>{t('common.productType')}</FormLabel>
                 <FormGroup aria-labelledby="catalog-types-label" sx={{ flexDirection: { xs: 'row', md: 'column' }, gap: { xs: 0, md: 0.5 } }}>
                     {filters.types.map(type => (
                         <FormControlLabel key={type} label={type}

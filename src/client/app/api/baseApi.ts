@@ -1,6 +1,7 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import type { BaseQueryApi, FetchArgs } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
+import i18n from "../../src/i18n";
 import { startLoading, stopLoading } from "../layout/uiSlice";
 
 const customBaseQuery = fetchBaseQuery({
@@ -15,7 +16,7 @@ type ErrorResponse = string | { title: string } | { errors: string[] };
 const getErrorMessage = (data: ErrorResponse): string => {
     if (typeof data === 'string') return data;
     if (data && 'errors' in data) throw Object.values(data.errors).flat().join(', ');
-    return data?.title ?? 'Request failed';
+    return data?.title ?? i18n.t('errors.requestFailed');
 };
 
 export const baseQueryWithErrorHandling = async (
@@ -54,7 +55,7 @@ export const baseQueryWithErrorHandling = async (
             router.navigate('/server-error', { state: { error: data } });
             break;
         default:
-            toast.error("Request failed. Please try again.");
+            toast.error(i18n.t('errors.requestFailedRetry'));
             break;
     }
     return result;

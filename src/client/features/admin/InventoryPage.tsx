@@ -21,6 +21,7 @@ import {
     Typography
 } from '@mui/material';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useDeleteProductMutation, useRestoreProductMutation } from '../../app/api/adminApi';
 import { useFetchProductsQuery } from '../../app/api/CatalogApi';
@@ -41,6 +42,7 @@ export default function InventoryPage() {
     const [formOpen, setFormOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+    const { t } = useTranslation();
 
     const openCreateForm = () => {
         setSelectedProduct(null);
@@ -65,7 +67,7 @@ export default function InventoryPage() {
         try {
             await deleteProduct(deletedId).unwrap();
             if (lastItemOnPage) dispatch(setPageNumber(productParams.pageNumber - 1));
-            toast.success('Product deactivated successfully.');
+            toast.success(t('admin.productDeactivated'));
             setDeleteTarget(null);
         } catch {
             return;
@@ -75,7 +77,7 @@ export default function InventoryPage() {
     const restore = async (product: Product) => {
         try {
             await restoreProduct(product.id).unwrap();
-            toast.success(`${product.name} restored successfully.`);
+            toast.success(t('admin.productRestored', { name: product.name }));
         } catch {
             return;
         }
@@ -85,17 +87,17 @@ export default function InventoryPage() {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3, flexWrap: 'wrap' }}>
                 <Box>
-                    <Typography variant="h4" component="h1">Inventory</Typography>
-                    <Typography variant="body2" color="text.secondary">Manage products, pricing, and stock.</Typography>
+                    <Typography variant="h4" component="h1">{t('admin.inventoryTitle')}</Typography>
+                    <Typography variant="body2" color="text.secondary">{t('admin.inventorySubtitle')}</Typography>
                 </Box>
                 <Button variant="contained" startIcon={<Add />} onClick={openCreateForm}>
-                    Create product
+                    {t('common.createProduct')}
                 </Button>
             </Box>
 
             {isError ? (
-                <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>Retry</Button>}>
-                    Could not load inventory.
+                <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t('common.retry')}</Button>}>
+                    {t('admin.loadInventoryError')}
                 </Alert>
             ) : isLoading ? (
                 <Paper sx={{ p: 2 }}>
@@ -103,20 +105,20 @@ export default function InventoryPage() {
                 </Paper>
             ) : !data || data.items.length === 0 ? (
                 <Paper sx={{ p: 6, textAlign: 'center' }}>
-                    <Typography variant="h6">No products found.</Typography>
-                    <Typography color="text.secondary" sx={{ mt: 1 }}>Create a product or adjust the catalog filters.</Typography>
+                    <Typography variant="h6">{t('admin.noProducts')}</Typography>
+                    <Typography color="text.secondary" sx={{ mt: 1 }}>{t('admin.noProductsText')}</Typography>
                 </Paper>
             ) : (
                 <TableContainer component={Paper} aria-busy={isFetching}>
                     <Table sx={{ minWidth: 760 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell>Product</TableCell>
-                                <TableCell align="right">Price</TableCell>
-                                <TableCell>Type</TableCell>
-                                <TableCell>Brand</TableCell>
-                                <TableCell align="right">Quantity</TableCell>
-                                <TableCell align="right">Actions</TableCell>
+                                <TableCell>{t('common.product')}</TableCell>
+                                <TableCell align="right">{t('common.price')}</TableCell>
+                                <TableCell>{t('common.type')}</TableCell>
+                                <TableCell>{t('common.brand')}</TableCell>
+                                <TableCell align="right">{t('common.quantity')}</TableCell>
+                                <TableCell align="right">{t('common.actions')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -134,7 +136,7 @@ export default function InventoryPage() {
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{product.name}</Typography>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                                     <Typography variant="caption" color="text.secondary">#{product.id}</Typography>
-                                                    {!product.isActive && <Chip size="small" color="warning" label="Inactive" />}
+                                                    {!product.isActive && <Chip size="small" color="warning" label={t('admin.inactive')} />}
                                                 </Box>
                                             </Box>
                                         </Box>
@@ -144,21 +146,21 @@ export default function InventoryPage() {
                                     <TableCell>{product.brand}</TableCell>
                                     <TableCell align="right">{product.quantity}</TableCell>
                                     <TableCell align="right">
-                                        <Tooltip title="Edit product">
-                                            <IconButton onClick={() => openEditForm(product)} aria-label={`Edit ${product.name}`}>
+                                        <Tooltip title={t('admin.editProduct')}>
+                                            <IconButton onClick={() => openEditForm(product)} aria-label={t('admin.editAria', { name: product.name })}>
                                                 <EditOutlined />
                                             </IconButton>
                                         </Tooltip>
                                         {product.isActive ? (
-                                            <Tooltip title="Deactivate product">
-                                                <IconButton color="error" onClick={() => setDeleteTarget(product)} aria-label={`Deactivate ${product.name}`}>
+                                            <Tooltip title={t('admin.deactivateProduct')}>
+                                                <IconButton color="error" onClick={() => setDeleteTarget(product)} aria-label={t('admin.deactivateAria', { name: product.name })}>
                                                     <DeleteOutlined />
                                                 </IconButton>
                                             </Tooltip>
                                         ) : (
-                                            <Tooltip title="Restore product">
+                                            <Tooltip title={t('admin.restoreProduct')}>
                                                 <span>
-                                                    <IconButton color="success" disabled={isRestoring} onClick={() => restore(product)} aria-label={`Restore ${product.name}`}>
+                                                    <IconButton color="success" disabled={isRestoring} onClick={() => restore(product)} aria-label={t('admin.restoreAria', { name: product.name })}>
                                                         <RestoreOutlined />
                                                     </IconButton>
                                                 </span>
@@ -182,24 +184,23 @@ export default function InventoryPage() {
             )}
 
             <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth="md" scroll="body">
-                <DialogTitle>{selectedProduct ? `Edit ${selectedProduct.name}` : 'Create product'}</DialogTitle>
+                <DialogTitle>{selectedProduct ? t('admin.editTitle', { name: selectedProduct.name }) : t('common.createProduct')}</DialogTitle>
                 <DialogContent dividers>
                     <ProductForm product={selectedProduct} onCancel={closeForm} onSaved={closeForm} />
                 </DialogContent>
             </Dialog>
 
             <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-                <DialogTitle>Deactivate product?</DialogTitle>
+                <DialogTitle>{t('admin.deactivateTitle')}</DialogTitle>
                 <DialogContent>
                     <Typography>
-                        Deactivate “{deleteTarget?.name}” and remove it from the public catalog and open baskets?
-                        Existing orders keep their purchased product snapshots, and admins can restore it later.
+                        {t('admin.deactivateBody', { name: deleteTarget?.name })}
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setDeleteTarget(null)} disabled={isDeleting}>Cancel</Button>
+                    <Button onClick={() => setDeleteTarget(null)} disabled={isDeleting}>{t('common.cancel')}</Button>
                     <Button color="error" variant="contained" onClick={confirmDelete} loading={isDeleting}>
-                        Deactivate
+                        {t('admin.deactivate')}
                     </Button>
                 </DialogActions>
             </Dialog>

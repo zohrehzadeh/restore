@@ -1,25 +1,27 @@
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonGroup, Paper, Typography } from '@mui/material';
 import { ArrowForward, ExpandMore } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '../../app/store/store';
 import { increment, decrement } from './counterReducer';
 
-const helpTopics = [
-  { title: 'Find the right piece.', text: 'Each product page has brand, category, price, and stock details to help you choose.', link: '/catalog', action: 'Explore the collection' },
-  { title: 'Make changes to your bag.', text: 'Add a little more, adjust quantities, or remove an item. Your order summary updates as you go.', link: '/basket', action: 'Open your bag' },
-  { title: 'A note on delivery.', text: 'Delivery is $5, or free when your order reaches $100. See the breakdown in your bag.', link: '/basket', action: 'View your summary' }
-];
-
 export default function ContactPage() {
   const data = useAppSelector(state => state.counter.data);
   const dispatch = useAppDispatch();
+  const { t } = useTranslation();
+
+  const helpTopics = [
+    { title: t('contact.topic1Title'), text: t('contact.topic1Text'), link: '/catalog', action: t('common.exploreCollection') },
+    { title: t('contact.topic2Title'), text: t('contact.topic2Text'), link: '/basket', action: t('contact.topic2Action') },
+    { title: t('contact.topic3Title'), text: t('contact.topic3Text'), link: '/basket', action: t('contact.topic3Action') }
+  ];
 
   return (
     <Box>
       <Box sx={{ maxWidth: 700, mb: 6 }}>
-        <Typography variant="overline" color="secondary.main">A LITTLE GUIDANCE</Typography>
-        <Typography variant="h1" sx={{ mt: 2, mb: 3 }}>Need a hand?</Typography>
-        <Typography color="text.secondary" sx={{ fontSize: '1.05rem' }}>A few useful places to start. Find product details, manage your bag, and see how delivery works.</Typography>
+        <Typography variant="overline" color="secondary.main">{t('contact.eyebrow')}</Typography>
+        <Typography variant="h1" sx={{ mt: 2, mb: 3 }}>{t('contact.title')}</Typography>
+        <Typography color="text.secondary" sx={{ fontSize: '1.05rem' }}>{t('contact.subtitle')}</Typography>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 3, mb: 6 }}>
         {helpTopics.map(topic => (
@@ -32,14 +34,14 @@ export default function ContactPage() {
       </Box>
       <Accordion disableGutters sx={{ border: 1, borderColor: 'divider', borderRadius: '8px !important', '&:before': { display: 'none' } }}>
         <AccordionSummary expandIcon={<ExpandMore />}>
-          <Box><Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Course workspace</Typography><Typography variant="caption" color="text.secondary">Redux counter demo</Typography></Box>
+          <Box><Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t('about.courseWorkspace')}</Typography><Typography variant="caption" color="text.secondary">{t('contact.reduxDemo')}</Typography></Box>
         </AccordionSummary>
         <AccordionDetails>
-          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>This counter demonstrates shared Redux state across page navigation.</Typography>
+          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>{t('contact.counterDescription')}</Typography>
           <Typography variant="h3" component="p" aria-live="polite" sx={{ mb: 3 }}>{data}</Typography>
           <ButtonGroup>
-            <Button onClick={() => dispatch(decrement(1))}>Decrease</Button>
-            <Button onClick={() => dispatch(increment(1))}>Increase</Button>
+            <Button onClick={() => dispatch(decrement(1))}>{t('contact.decrease')}</Button>
+            <Button onClick={() => dispatch(increment(1))}>{t('contact.increase')}</Button>
           </ButtonGroup>
         </AccordionDetails>
       </Accordion>

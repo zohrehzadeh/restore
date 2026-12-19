@@ -4,6 +4,7 @@ import type { LoginSchema } from "../../src/lib/loginSchema";
 import type { User } from "../models/user";
 import type { Address } from "../models/address";
 import { toast } from "react-toastify";
+import i18n from "../../src/i18n";
 import { router } from "../routers/AppRoutes";
 
 export const accountApi = createApi({
@@ -39,7 +40,7 @@ export const accountApi = createApi({
             async onQueryStarted(_, {queryFulfilled}) {
                 try {
                     await queryFulfilled;
-                    toast.success('Registration successful - you can now sign in!');
+                    toast.success(i18n.t('auth.registrationSuccess'));
                     router.navigate('/login');
                 } catch (error) {
                     console.log(error);

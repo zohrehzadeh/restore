@@ -1,8 +1,7 @@
 import type { BasketItem } from '../../app/models/basket';
+import { formatCurrency } from '../../src/i18n/format';
 
-export const currencyFormat = (amount: number) => new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD'
-}).format(amount / 100);
+export const currencyFormat = formatCurrency;
 
 export const getBasketTotals = (items: BasketItem[]) => {
     const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);

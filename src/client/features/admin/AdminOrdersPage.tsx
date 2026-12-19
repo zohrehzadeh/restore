@@ -1,9 +1,11 @@
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Paper, Select, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useFetchAdminOrdersQuery, useRefundOrderMutation, useUpdateOrderStatusMutation } from '../../app/api/adminApi';
 import { orderStatusValues } from '../../app/models/admin';
 import type { Order } from '../../app/models/order';
+import { formatDateTime } from '../../src/i18n/format';
 import { currencyFormat } from '../basket/basketUtils';
 
 const statuses = [
@@ -40,11 +42,14 @@ export default function AdminOrdersPage() {
     const [updateStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
     const [refundOrder, { isLoading: isRefunding }] = useRefundOrderMutation();
     const [refundTarget, setRefundTarget] = useState<Order | null>(null);
+    const { t } = useTranslation();
+
+    const localizedStatus = (status: string) => t(`orderStatus.${status}`, { defaultValue: status });
 
     const changeStatus = async (order: Order, status: string) => {
         try {
             await updateStatus({ id: order.id, status: orderStatusValues[status] }).unwrap();
-            toast.success(`Order #${order.id} changed to ${status}.`);
+            toast.success(t('admin.orderStatusChanged', { id: order.id, status: localizedStatus(status) }));
         } catch {
             return;
         }
@@ -54,7 +59,7 @@ export default function AdminOrdersPage() {
         if (!refundTarget) return;
         try {
             await refundOrder(refundTarget.id).unwrap();
-            toast.success(`Order #${refundTarget.id} was fully refunded.`);
+            toast.success(t('admin.orderRefunded', { id: refundTarget.id }));
             setRefundTarget(null);
         } catch {
             return;
@@ -68,46 +73,46 @@ export default function AdminOrdersPage() {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3, flexWrap: 'wrap' }}>
                 <Box>
-                    <Typography variant="h4" component="h1">Order operations</Typography>
+                    <Typography variant="h4" component="h1">{t('admin.orderOperationsTitle')}</Typography>
                     <Typography variant="body2" color="text.secondary">
-                        Review payment problems, advance fulfillment, cancel unpaid orders, or issue full refunds.
+                        {t('admin.orderOperationsSubtitle')}
                     </Typography>
                 </Box>
                 <FormControl size="small" sx={{ minWidth: 220 }}>
-                    <InputLabel id="order-status-filter">Status</InputLabel>
+                    <InputLabel id="order-status-filter">{t('common.status')}</InputLabel>
                     <Select
                         labelId="order-status-filter"
-                        label="Status"
+                        label={t('common.status')}
                         value={statusFilter}
                         onChange={event => setStatusFilter(event.target.value)}
                     >
-                        <MenuItem value="">All statuses</MenuItem>
-                        {statuses.map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}
+                        <MenuItem value="">{t('admin.allStatuses')}</MenuItem>
+                        {statuses.map(status => <MenuItem key={status} value={status}>{localizedStatus(status)}</MenuItem>)}
                     </Select>
                 </FormControl>
             </Box>
 
             {isError ? (
-                <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>Retry</Button>}>
-                    Could not load orders.
+                <Alert severity="error" action={<Button color="inherit" onClick={() => refetch()}>{t('common.retry')}</Button>}>
+                    {t('admin.loadOrdersError')}
                 </Alert>
             ) : isLoading ? (
                 <Paper sx={{ p: 2 }}>{Array.from({ length: 8 }, (_, index) => <Skeleton key={index} height={56} />)}</Paper>
             ) : !orders || orders.length === 0 ? (
                 <Paper sx={{ p: 6, textAlign: 'center' }}>
-                    <Typography variant="h6">No orders found.</Typography>
+                    <Typography variant="h6">{t('admin.noOrders')}</Typography>
                 </Paper>
             ) : (
                 <TableContainer component={Paper} aria-busy={isFetching}>
                     <Table sx={{ minWidth: 900 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell>Order</TableCell>
-                                <TableCell>Customer</TableCell>
-                                <TableCell>Date</TableCell>
-                                <TableCell>Status</TableCell>
-                                <TableCell align="right">Total</TableCell>
-                                <TableCell align="right">Operations</TableCell>
+                                <TableCell>{t('common.order')}</TableCell>
+                                <TableCell>{t('common.customer')}</TableCell>
+                                <TableCell>{t('common.date')}</TableCell>
+                                <TableCell>{t('common.status')}</TableCell>
+                                <TableCell align="right">{t('common.total')}</TableCell>
+                                <TableCell align="right">{t('admin.operations')}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -115,9 +120,9 @@ export default function AdminOrdersPage() {
                                 <TableRow key={order.id} hover>
                                     <TableCell>#{order.id}</TableCell>
                                     <TableCell>{order.buyerEmail}</TableCell>
-                                    <TableCell>{new Date(order.orderDate).toLocaleString()}</TableCell>
+                                    <TableCell>{formatDateTime(order.orderDate)}</TableCell>
                                     <TableCell>
-                                        <Chip size="small" label={order.orderStatus} color={statusColor(order.orderStatus)} />
+                                        <Chip size="small" label={localizedStatus(order.orderStatus)} color={statusColor(order.orderStatus)} />
                                     </TableCell>
                                     <TableCell align="right">{currencyFormat(order.total)}</TableCell>
                                     <TableCell align="right">
@@ -130,7 +135,7 @@ export default function AdminOrdersPage() {
                                                     disabled={isUpdating || isRefunding}
                                                     onClick={() => changeStatus(order, status)}
                                                 >
-                                                    {status}
+                                                    {localizedStatus(status)}
                                                 </Button>
                                             ))}
                                             {canRefund(order) && (
@@ -141,7 +146,7 @@ export default function AdminOrdersPage() {
                                                     disabled={isUpdating || isRefunding}
                                                     onClick={() => setRefundTarget(order)}
                                                 >
-                                                    Refund
+                                                    {t('admin.refund')}
                                                 </Button>
                                             )}
                                         </Box>
@@ -154,17 +159,16 @@ export default function AdminOrdersPage() {
             )}
 
             <Dialog open={!!refundTarget} onClose={() => setRefundTarget(null)}>
-                <DialogTitle>Refund order #{refundTarget?.id}?</DialogTitle>
+                <DialogTitle>{t('admin.refundTitle', { id: refundTarget?.id })}</DialogTitle>
                 <DialogContent>
                     <Typography>
-                        This issues a full Stripe refund for {refundTarget && currencyFormat(refundTarget.total)}.
-                        Inventory is restored automatically only for unshipped orders. Partial refunds are intentionally not supported in this MVP.
+                        {t('admin.refundBody', { amount: refundTarget ? currencyFormat(refundTarget.total) : '' })}
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setRefundTarget(null)} disabled={isRefunding}>Cancel</Button>
+                    <Button onClick={() => setRefundTarget(null)} disabled={isRefunding}>{t('common.cancel')}</Button>
                     <Button color="error" variant="contained" onClick={confirmRefund} loading={isRefunding}>
-                        Refund order
+                        {t('admin.refundOrder')}
                     </Button>
                 </DialogActions>
             </Dialog>

@@ -1,4 +1,5 @@
 import { Box, Pagination, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { Pagination as PaginationMetadata } from '../../models/pagination';
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 
 export default function AppPagination({ metadata, onPageChange, disabled = false }: Props) {
     const { currentPage, totalPages, pageSize, totalCount } = metadata;
+    const { t } = useTranslation();
     if (totalCount === 0 || totalPages === 0) return null;
 
     const startItem = (currentPage - 1) * pageSize + 1;
@@ -17,10 +19,10 @@ export default function AppPagination({ metadata, onPageChange, disabled = false
     return (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, pt: 4, borderTop: 1, borderColor: 'divider' }}>
             <Typography variant="body2" color="text.secondary" aria-live="polite">
-                Displaying {startItem}–{endItem} of {totalCount} items
+                {t('catalog.pagination', { start: startItem, end: endItem, total: totalCount })}
             </Typography>
             <Pagination
-                aria-label="Product pages"
+                aria-label={t('catalog.productPages')}
                 color="primary"
                 shape="rounded"
                 siblingCount={0}

@@ -11,6 +11,7 @@ import { RouterProvider } from 'react-router-dom';
 import { router } from '../app/routers/AppRoutes';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './i18n';
 
 createRoot(document.getElementById('root')!).render(
   <Provider store={store}>

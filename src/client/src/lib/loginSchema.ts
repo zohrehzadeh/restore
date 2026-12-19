@@ -1,10 +1,15 @@
 import { z } from "zod";
 
-export const loginSchema = z.object({
-    email: z.string().email(),
-    password: z.string().min(6, {
-        message: 'Password must be at least 6 characters'
-    })
-})
+type LoginValidationMessages = {
+    emailInvalid: string;
+    passwordMin: string;
+};
 
-export type LoginSchema = z.infer<typeof loginSchema>
+export const createLoginSchema = (messages: LoginValidationMessages) => z.object({
+    email: z.string().email(messages.emailInvalid),
+    password: z.string().min(6, {
+        message: messages.passwordMin
+    })
+});
+
+export type LoginSchema = z.infer<ReturnType<typeof createLoginSchema>>;

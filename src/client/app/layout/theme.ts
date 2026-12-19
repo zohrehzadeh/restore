@@ -1,6 +1,8 @@
+import { frFR } from '@mui/material/locale';
 import { createTheme } from '@mui/material/styles';
+import type { AppLanguage } from '../../src/i18n';
 
-export function createStoreTheme(darkMode: boolean) {
+export function createStoreTheme(darkMode: boolean, language: AppLanguage = 'en') {
     return createTheme({
         palette: {
             mode: darkMode ? 'dark' : 'light',
@@ -52,5 +54,5 @@ export function createStoreTheme(darkMode: boolean) {
             MuiPaginationItem: { styleOverrides: { root: { borderRadius: 6, minWidth: 38, height: 38 } } },
             MuiFormLabel: { styleOverrides: { root: { fontSize: '0.8rem', fontWeight: 700, color: 'inherit' } } }
         }
-    });
+    }, language === 'fr' ? frFR : {});
 }

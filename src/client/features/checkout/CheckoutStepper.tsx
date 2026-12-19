@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, FormControlLabel, Paper, Stack, Step, StepLabel, Stepper, Typography } from '@mui/material';
 import { AddressElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { ConfirmationToken } from '@stripe/stripe-js';
+import { useTranslation } from 'react-i18next';
 import { useBeforeUnload, useBlocker, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useFetchAddressQuery, useUpdateUserAddressMutation } from '../../app/api/accountApi';
@@ -13,12 +14,11 @@ import { currencyFormat, getBasketTotals } from '../basket/basketUtils';
 import Review from './Review';
 import { checkoutError } from './checkoutUtils';
 
-const steps = ['Address', 'Payment', 'Review'];
-
 export default function CheckoutStepper({ basket, onBusyChange }: { basket: Basket; onBusyChange: (busy: boolean) => void }) {
     const stripe = useStripe();
     const elements = useElements();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const { data: savedAddress, isLoading: addressLoading, isError: addressError } = useFetchAddressQuery();
     const [updateAddress] = useUpdateUserAddressMutation();
     const [synchronizePayment] = useSynchronizePaymentMutation();
@@ -33,6 +33,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
     const [error, setError] = useState('');
     const { total } = getBasketTotals(basket.items);
     const blocker = useBlocker(({ nextLocation }) => busy && nextLocation.pathname !== '/checkout/success');
+    const steps = [t('checkout.steps.address'), t('checkout.steps.payment'), t('checkout.steps.review')];
 
     const createOrderModel = (token: ConfirmationToken): CreateOrder => {
         const shipping = token.shipping;
@@ -43,7 +44,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
         if (!shipping?.name || !address?.line1 || !address.city || !address.state ||
             !address.postal_code || !address.country || !card?.brand || !card.last4 ||
             !card.exp_month || !card.exp_year || !Number.isInteger(last4)) {
-            throw new Error('Could not prepare your order from the confirmed address and payment details.');
+            throw new Error(t('checkout.orderPreparationError'));
         }
 
         return {
@@ -85,7 +86,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
         try {
             if (activeStep === 0) {
                 const result = await elements.getElement('address')?.getValue();
-                if (!result?.complete) throw new Error('Please complete your shipping address.');
+                if (!result?.complete) throw new Error(t('checkout.completeAddress'));
                 if (saveAddress) {
                     const { name, address } = result.value;
                     await updateAddress({
@@ -102,18 +103,18 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
             } else if (activeStep === 1) {
                 const validation = await elements.submit();
                 if (validation.error) {
-                    showPaymentError(validation.error.message ?? 'Check your payment details.');
+                    showPaymentError(validation.error.message ?? t('checkout.checkPayment'));
                     return;
                 }
                 const result = await stripe.createConfirmationToken({ elements });
                 if (result.error) {
-                    showPaymentError(result.error.message ?? 'Could not prepare your payment.');
+                    showPaymentError(result.error.message ?? t('checkout.preparePayment'));
                     return;
                 }
                 setConfirmationToken(result.confirmationToken);
                 setActiveStep(2);
             } else {
-                if (!confirmationToken || !basket.clientSecret) throw new Error('Return to the payment step and try again.');
+                if (!confirmationToken || !basket.clientSecret) throw new Error(t('checkout.returnPayment'));
                 const order = await createOrder(createOrderModel(confirmationToken)).unwrap();
                 const result = await stripe.confirmPayment({
                     clientSecret: basket.clientSecret,
@@ -124,12 +125,12 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                     }
                 });
                 if (result.error) {
-                    showPaymentError(result.error.message ?? 'Payment failed. Please try another payment method.');
+                    showPaymentError(result.error.message ?? t('checkout.paymentFailed'));
                     return;
                 }
                 const intent = result.paymentIntent;
                 if (intent?.status !== 'succeeded' && intent?.status !== 'processing') {
-                    showPaymentError('Payment has not completed. Please review your payment details.');
+                    showPaymentError(t('checkout.paymentIncomplete'));
                     return;
                 }
                 if (intent.status === 'succeeded') {
@@ -145,7 +146,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                 } });
             }
         } catch (cause) {
-            setError(checkoutError(cause, 'Unable to complete this step. Please try again.'));
+            setError(checkoutError(cause, t('checkout.stepError')));
         } finally {
             busyRef.current = false;
             setBusy(false);
@@ -153,7 +154,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
         }
     };
 
-    if (addressLoading) return <Paper sx={{ p: 4 }}><Typography role="status">Loading your saved address...</Typography></Paper>;
+    if (addressLoading) return <Paper sx={{ p: 4 }}><Typography role="status">{t('checkout.loadingAddress')}</Typography></Paper>;
 
     return (
         <Paper sx={{ p: { xs: 2, sm: 4 }, border: 1, borderColor: 'divider' }} aria-busy={busy}>
@@ -162,10 +163,10 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
             </Stepper>
             <Stack spacing={3}>
                 {error && <Alert severity="error" role="alert">{error}</Alert>}
-                {blocker.state === 'blocked' && <Alert severity="warning" action={<Button color="inherit" onClick={() => blocker.reset()}>Stay here</Button>}>Please wait while your payment request completes.</Alert>}
+                {blocker.state === 'blocked' && <Alert severity="warning" action={<Button color="inherit" onClick={() => blocker.reset()}>{t('checkout.stayHere')}</Button>}>{t('checkout.waitPayment')}</Alert>}
                 <Box sx={{ display: activeStep === 0 ? 'block' : 'none' }}>
-                    {addressError && <Alert severity="warning" sx={{ mb: 2 }}>Your saved address could not be loaded. You can enter it below.</Alert>}
-                    <Typography variant="h5" component="h2" sx={{ mb: 3 }}>Where should we send it?</Typography>
+                    {addressError && <Alert severity="warning" sx={{ mb: 2 }}>{t('checkout.savedAddressError')}</Alert>}
+                    <Typography variant="h5" component="h2" sx={{ mb: 3 }}>{t('checkout.shippingQuestion')}</Typography>
                     <AddressElement
                         options={{
                             mode: 'shipping',
@@ -182,15 +183,15 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                             } : undefined
                         }}
                         onChange={event => setAddressComplete(event.complete)}
-                        onLoadError={() => setError('The address form could not load. Refresh the page to retry.')}
+                        onLoadError={() => setError(t('checkout.addressLoadError'))}
                     />
-                    <FormControlLabel sx={{ mt: 2 }} label="Save as my default address"
+                    <FormControlLabel sx={{ mt: 2 }} label={t('checkout.saveDefaultAddress')}
                         control={<Checkbox checked={saveAddress} disabled={busy} onChange={event => setSaveAddress(event.target.checked)} />} />
                 </Box>
                 <Box sx={{ display: activeStep === 1 ? 'block' : 'none' }}>
-                    <Typography variant="h5" component="h2" sx={{ mb: 3 }}>Payment details</Typography>
+                    <Typography variant="h5" component="h2" sx={{ mb: 3 }}>{t('checkout.paymentDetails')}</Typography>
                     <PaymentElement onChange={event => setPaymentComplete(event.complete)}
-                        onLoadError={() => setError('The payment form could not load. Refresh the page to retry.')} />
+                        onLoadError={() => setError(t('checkout.paymentLoadError'))} />
                 </Box>
                 {activeStep === 2 && confirmationToken && <Review confirmationToken={confirmationToken} items={basket.items} />}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, pt: 2 }}>
@@ -198,13 +199,13 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                         setActiveStep(step => step - 1);
                         setConfirmationToken(null);
                         setError('');
-                    }}>Back</Button>
+                    }}>{t('checkout.back')}</Button>
                     <Button variant="contained" loading={busy} onClick={handleNext}
                         disabled={!stripe || !elements || busy || (activeStep === 0 && !addressComplete) || (activeStep === 1 && !paymentComplete)}>
-                        {activeStep === 2 ? `Pay ${currencyFormat(total)}` : 'Next'}
+                        {activeStep === 2 ? t('checkout.pay', { amount: currencyFormat(total) }) : t('checkout.next')}
                     </Button>
                 </Box>
-                <Typography variant="caption" color="text.secondary">Your payment details are handled securely by Stripe.</Typography>
+                <Typography variant="caption" color="text.secondary">{t('checkout.secureByStripe')}</Typography>
             </Stack>
         </Paper>
     );

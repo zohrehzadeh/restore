@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import type { FieldValues, UseControllerProps } from 'react-hook-form';
 import { useController } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 export type ProductImageFile = File & { preview: string };
 
@@ -23,6 +24,7 @@ export default function AppDropzone<T extends FieldValues>({
         defaultValue,
         shouldUnregister
     });
+    const { t } = useTranslation();
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const file = acceptedFiles[0];
@@ -45,7 +47,14 @@ export default function AppDropzone<T extends FieldValues>({
         multiple: false
     });
 
-    const rejectionMessage = fileRejections[0]?.errors[0]?.message;
+    const rejection = fileRejections[0]?.errors[0];
+    const rejectionMessage = rejection?.code === 'file-too-large'
+        ? t('validation.productImageSize')
+        : rejection?.code === 'file-invalid-type'
+            ? t('validation.productImageType')
+            : rejection?.code === 'too-many-files'
+                ? t('validation.tooManyFiles')
+                : rejection?.message;
 
     return (
         <Box {...getRootProps()} sx={{
@@ -67,8 +76,8 @@ export default function AppDropzone<T extends FieldValues>({
             <FormControl error={!!fieldState.error || !!rejectionMessage} sx={{ alignItems: 'center' }}>
                 <input {...getInputProps()} />
                 <UploadFile sx={{ fontSize: 72, color: 'text.secondary' }} />
-                <Typography variant="h6">Drop a product image here</Typography>
-                <Typography variant="body2" color="text.secondary">JPEG, PNG, or WebP up to 5 MB</Typography>
+                <Typography variant="h6">{t('admin.dropImage')}</Typography>
+                <Typography variant="body2" color="text.secondary">{t('admin.imageRequirements')}</Typography>
                 <FormHelperText>{fieldState.error?.message ?? rejectionMessage}</FormHelperText>
             </FormControl>
         </Box>
