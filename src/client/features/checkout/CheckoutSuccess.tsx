@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircleOutlined, HourglassTop } from '@mui/icons-material';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useSynchronizePaymentMutation } from '../../app/api/checkoutApi';
 import { useFetchOrderDetailedQuery } from '../../app/api/orderApi';
 import type { Order } from '../../app/models/order';
@@ -31,11 +32,11 @@ export default function CheckoutSuccess() {
     const orderId = parseOrderId(params.get('orderId')) ??
         parseOrderId(result?.orderId) ??
         parseOrderId(result?.order?.id);
-    const shouldFetchOrder = orderId != null && !result?.order;
-    const { data: fetchedOrder, isError: orderError } = useFetchOrderDetailedQuery(
-        shouldFetchOrder ? orderId : skipToken);
-    const order = result?.order ?? fetchedOrder;
+    const { data: fetchedOrder, isError: orderError, refetch: refetchOrder } =
+        useFetchOrderDetailedQuery(orderId ?? skipToken);
+    const order = fetchedOrder ?? result?.order;
     const [error, setError] = useState('');
+    const mismatchNotified = useRef(false);
 
     useEffect(() => {
         if (!clientSecret) return;
@@ -67,8 +68,16 @@ export default function CheckoutSuccess() {
         return () => { active = false; };
     }, [clientSecret, navigate, orderId, synchronizePayment]);
 
+    useEffect(() => {
+        if (order?.orderStatus !== 'PaymentMismatch' || mismatchNotified.current) return;
+        mismatchNotified.current = true;
+        toast.error('The payment amount does not match the order total. Refreshing the order status.');
+        void refetchOrder();
+    }, [order?.orderStatus, refetchOrder]);
+
     const succeeded = !clientSecret && result?.paymentStatus === 'succeeded';
     const processing = !clientSecret && result?.paymentStatus === 'processing';
+    const mismatch = order?.orderStatus === 'PaymentMismatch';
 
     return (
         <Paper sx={{ p: { xs: 4, md: 8 }, textAlign: 'center', maxWidth: 720, mx: 'auto', border: 1, borderColor: 'divider' }}>
@@ -76,8 +85,9 @@ export default function CheckoutSuccess() {
                 {clientSecret ? error ? <Alert severity="error">{error}</Alert> : <Typography role="status">Verifying your payment...</Typography>
                     : succeeded || processing ? <>
                         {succeeded ? <CheckCircleOutlined color="success" sx={{ fontSize: 64 }} /> : <HourglassTop color="info" sx={{ fontSize: 64 }} />}
-                        <Typography variant="h3" component="h1">{succeeded ? 'Payment successful.' : 'Payment processing.'}</Typography>
-                        <Typography color="text.secondary">{succeeded ? 'Thank you! Stripe has confirmed your payment.' : 'Your payment has been submitted and is still processing. Please do not pay again.'}</Typography>
+                        <Typography variant="h3" component="h1">{mismatch ? 'Payment needs review.' : succeeded ? 'Payment successful.' : 'Payment processing.'}</Typography>
+                        <Typography color="text.secondary">{mismatch ? 'Stripe confirmed payment, but the charged amount does not match the order total. Do not fulfil this order until it is reviewed.' : succeeded ? 'Thank you! Stripe has confirmed your payment.' : 'Your payment has been submitted and is still processing. Please do not pay again.'}</Typography>
+                        {mismatch && <Alert severity="error">Payment/order amount mismatch detected. The order status was refreshed from the server.</Alert>}
                         {order && <Stack spacing={0.5} sx={{ width: '100%', p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
                             <Typography variant="subtitle1">Order #{order.id}</Typography>
                             <Typography variant="body2" color="text.secondary">Status: {order.orderStatus} · Total: {currencyFormat(order.total)}</Typography>

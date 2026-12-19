@@ -2,6 +2,7 @@ import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import { Alert, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useFetchOrderDetailedQuery } from '../../app/api/orderApi';
 import { currencyFormat } from '../basket/basketUtils';
 
@@ -23,6 +24,12 @@ export default function OrderDetailedPage() {
     const validId = Number.isInteger(orderId) && orderId > 0;
     const { data: order, isLoading, isFetching, isError, refetch } = useFetchOrderDetailedQuery(
         validId ? orderId : skipToken);
+
+    useEffect(() => {
+        if (order?.orderStatus !== 'Pending') return;
+        const timeout = window.setTimeout(() => void refetch(), 3000);
+        return () => window.clearTimeout(timeout);
+    }, [order?.orderStatus, refetch]);
 
     if (!validId) return <Navigate to="/not-found" replace />;
 
@@ -51,6 +58,11 @@ export default function OrderDetailedPage() {
                         <Chip label={order.orderStatus} color={statusColor(order.orderStatus)} />
                     </Box>
                     <Divider />
+                    {order.orderStatus === 'PaymentMismatch' && (
+                        <Alert severity="error">
+                            The amount charged by Stripe does not match the order total. Do not fulfil this order until it has been reviewed.
+                        </Alert>
+                    )}
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
                         <Paper sx={{ p: 3, border: 1, borderColor: 'divider' }}>
                             <Typography variant="h6" component="h2" sx={{ mb: 2 }}>Shipping address</Typography>

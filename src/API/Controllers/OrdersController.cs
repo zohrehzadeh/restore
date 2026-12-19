@@ -3,6 +3,7 @@ using API.DTOs;
 using API.Enteties;
 using API.Enteties.OrderAggregate;
 using API.Extensions;
+using API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,9 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Controllers
 {
     [Authorize]
-    public class OrdersController(StoreContext context) : BaseApiController
+    public class OrdersController(
+        StoreContext context,
+        PaymentsService paymentsService) : BaseApiController
     {
         private const string CookieName = "basketId";
 
@@ -77,6 +80,13 @@ namespace API.Controllers
                 PaymentIntentId = basket.PaymentIntentId,
                 PaymentSummary = orderDto.PaymentSummary
             };
+
+            var intent = await paymentsService.GetPaymentIntent(basket.PaymentIntentId);
+            if (intent == null || intent.Status == "canceled")
+                return BadRequest("The payment intent could not be verified. Restart checkout.");
+
+            if (intent.Amount != order.GetTotal())
+                return Conflict("The payment amount does not match the order total. Restart checkout to create a new payment intent.");
 
             foreach (var item in basket.Items)
                 item.Product.Quantity -= item.Quantity;

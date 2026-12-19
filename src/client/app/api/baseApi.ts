@@ -44,6 +44,7 @@ export const baseQueryWithErrorHandling = async (
     switch (status) {
         case 400:
         case 401:
+        case 409:
             toast.error(getErrorMessage(data));
             break;
         case 404:

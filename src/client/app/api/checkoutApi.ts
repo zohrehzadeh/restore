@@ -1,5 +1,6 @@
 import type { Basket } from '../models/basket';
 import { basketApi } from './basketApi';
+import { orderApi } from './orderApi';
 
 export const checkoutApi = basketApi.injectEndpoints({
     endpoints: builder => ({
@@ -29,6 +30,7 @@ export const checkoutApi = basketApi.injectEndpoints({
                     dispatch(basketApi.util.updateQueryData('fetchBasket', undefined, draft => {
                         Object.assign(draft, data);
                     }));
+                    dispatch(orderApi.util.invalidateTags(['Order']));
                 } catch {
                     return;
                 }
