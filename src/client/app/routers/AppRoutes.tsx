@@ -19,6 +19,7 @@ import InventoryPage from "../../features/admin/InventoryPage";
 import AdminDashboardPage from "../../features/admin/AdminDashboardPage";
 import AdminOrdersPage from "../../features/admin/AdminOrdersPage";
 import AdminUsersPage from "../../features/admin/AdminUsersPage";
+import PrivacyPolicyPage from "../../features/legal/PrivacyPolicyPage";
 
 export const router = createBrowserRouter([
   {
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
       { path: '/basket', element: <BasketPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/contact', element: <ContactPage /> },
+      { path: '/privacy', element: <PrivacyPolicyPage /> },
       { path: '/login', element: <LoginForm /> },
       { path: '/register', element: <RegisterForm /> },
       {path: '/server-error', element: <ServerError />},

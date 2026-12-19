@@ -69,6 +69,8 @@ export const en = {
             about: 'About',
             contact: 'Contact',
             navigation: 'Footer navigation',
+            privacy: 'Privacy',
+            cookiePreferences: 'Cookie preferences',
             closing: 'Thoughtful choices. Everyday adventures.',
             skip: 'Skip to content'
         },
@@ -405,6 +407,89 @@ export const en = {
             errorDetails: 'Error details',
             requestFailed: 'Request failed',
             requestFailedRetry: 'Request failed. Please try again.'
+        },
+        cookies: {
+            bannerTitle: 'Your privacy is important.',
+            bannerBody: 'We use cookies to provide you with a personalized shopping experience and to continually improve our website. You can either <strong>Accept All</strong> cookies or manage your preferences below.',
+            readMore: 'For more information, read our',
+            privacyPolicy: 'Privacy Policy',
+            acceptAll: 'Accept all',
+            rejectAll: 'Reject all',
+            managePreferences: 'Manage Preferences',
+            preferencesTitle: 'Cookie preferences',
+            preferencesBody: 'Choose which categories of cookies you allow. Essential cookies are always enabled because the store cannot function without them. You can change your choice at any time.',
+            essentialTitle: 'Essential',
+            essentialBody: 'Required for sign-in, security, your shopping bag, checkout, and language preference. These cannot be disabled.',
+            analyticsTitle: 'Analytics',
+            analyticsBody: 'Help us understand how the store is used so we can improve it. No analytics data is collected without your consent.',
+            marketingTitle: 'Marketing',
+            marketingBody: 'Used to personalize offers and measure campaigns. No marketing cookies are set without your consent.',
+            savePreferences: 'Save preferences'
+        },
+        privacy: {
+            eyebrow: 'LEGAL',
+            title: 'Privacy policy.',
+            intro: 'This policy explains how E-Commerce collects, uses, discloses, and protects your personal information when you shop on this website, in accordance with the Personal Information Protection and Electronic Documents Act (PIPEDA) and Quebec\u2019s Act respecting the protection of personal information in the private sector, as modernized by Law 25.',
+            lastUpdated: 'Last updated: {{date}}',
+            manageCookies: 'Manage cookie preferences',
+            sections: {
+                commitment: {
+                    title: '1. Our privacy commitment',
+                    body: 'We know how important it is to protect your personal information. We want every visit to this store to be safe and secure, so we developed this policy to explain our practices for the collection, use, and disclosure of your personal information.\n\nThis policy applies to this website only. We are an online-only store: we have no physical locations, no call centres, and no mobile app.'
+                },
+                collect: {
+                    title: '2. What we collect',
+                    body: 'The information we collect depends on how you interact with the store:\n\n\u2022 Account information: your display name, email address, and password. Your password is never stored in plain text \u2014 only as a cryptographic hash.\n\u2022 Order information: your shipping address, the items you purchase, amounts paid, and your order history.\n\u2022 Payment information: payments are processed entirely by Stripe. We never see, collect, or store your full card number. We only receive and store the payment status, the card brand, and its last four digits, so we can display them in your order history.\n\u2022 Preferences: your language choice and your cookie consent choices, stored in your browser.\n\nYou may choose not to provide personal information. However, we may then be unable to provide what you requested \u2014 for example, we cannot create an account without an email address, or ship an order without a shipping address.\n\nThis store is intended for users who have reached the age of majority in their province of residence. If we learn that we have collected personal information from a minor without consent, we will delete it promptly.'
+                },
+                use: {
+                    title: '3. How we collect and use your information',
+                    body: 'Online purchases\n\nWhen you place an order, you provide contact and shipping information so we can process payment, fulfil your order, and communicate with you about it. Payment card details are entered directly into Stripe\u2019s secure payment fields and never pass through our servers.\n\nYour account\n\nWhen you create an account, we use your display name, email address, and password to create and secure your account, sign you in, and show your order history.\n\nStaying signed in\n\nWhen you sign in, an essential authentication cookie keeps you signed in on your device. Anyone with access to your device or browser may be able to use your account while you are signed in. You are responsible for the security of your device; sign out on shared devices.\n\nOrder administration\n\nActions performed by our administrators \u2014 such as changing an order status or issuing a refund \u2014 are recorded in an internal audit log that includes the administrator\u2019s identity, the action, and the time it occurred.'
+                },
+                automatic: {
+                    title: '4. Information collected automatically',
+                    body: 'You can browse this store without providing personal information. However, our hosting infrastructure automatically collects standard technical information when you visit, such as your IP address, the type of browser and device you use, the pages you view, and the date and time of your visit.\n\nThis information is used for system administration, security, fraud prevention, and to keep the store running reliably. We do not use it to identify you personally, and we do not currently operate any analytics or tracking service. If we enable analytics in the future, it will only be activated with your consent through the cookie preferences panel.'
+                },
+                cookies: {
+                    title: '5. Cookies and similar technologies',
+                    body: 'This store uses a small number of cookies and browser storage entries:\n\nEssential \u2014 always active:\n\u2022 Authentication cookie: keeps you signed in securely.\n\u2022 Shopping bag cookie (basketId): links your shopping bag to your browser before and after sign-in.\n\u2022 Stripe cookies (for example __stripe_mid and __stripe_sid): set by Stripe during checkout for fraud prevention and payment security.\n\u2022 Language preference (app-language): remembers whether you browse in English or French. Stored in your browser\u2019s local storage.\n\u2022 Cookie consent record (cookie-consent): remembers the choices you made in the consent banner. Stored in local storage.\n\nOptional \u2014 only with your consent:\n\u2022 Analytics cookies: not currently in use on this store.\n\u2022 Marketing cookies: not currently in use on this store.\n\nIn line with Law 25, no non-essential cookie is ever set before you give consent. You can change or withdraw your consent at any time using the button below or the cookie preferences link in the footer.'
+                },
+                otherUses: {
+                    title: '6. How else we use the information we collect',
+                    body: 'In addition to the uses described above, we may use your personal information to:\n\n\u2022 fulfil orders and deliver products;\n\u2022 process refunds, cancellations, and order status updates;\n\u2022 detect and protect against fraud, payment errors, and security incidents;\n\u2022 establish and manage your account;\n\u2022 comply with legal, tax, and accounting obligations;\n\u2022 investigate a breach of an agreement or a contravention of law.\n\nWe do not send promotional emails or newsletters, we do not show interest-based advertising, and we do not share your information with advertising networks.'
+                },
+                retention: {
+                    title: '7. When your information is removed',
+                    body: 'We keep your information only as long as we need it for legitimate business purposes and to meet legal requirements. Order and transaction records are retained for the period required by tax and accounting rules. Account information is kept while your account is active and deleted or anonymized within a reasonable time after closure. Audit log entries are retained for security and accountability purposes.'
+                },
+                sharing: {
+                    title: '8. How we share your information',
+                    body: 'We never sell or rent your personal information. We share it only with the service providers needed to operate this store, and only to the extent required:\n\n\u2022 Stripe (payments): processes your payment securely under its own privacy policy. Stripe acts as an independent controller for its fraud-prevention and compliance obligations.\n\u2022 Cloudinary (images): hosts product images displayed on the store. No customer personal information is sent to Cloudinary.\n\u2022 Hosting and infrastructure providers that store data on our behalf.\n\nThese providers may process data outside Quebec or elsewhere in Canada (including the United States). As a result, your information may be accessible to law enforcement, courts, and regulatory authorities in those jurisdictions. When data is transferred outside Quebec, we ensure adequate contractual protections are in place, as required by Law 25.\n\nWe may also disclose information as permitted or required by law \u2014 for example in response to a court order \u2014 or to a purchaser in the event of a sale or transfer of all or part of our business, in which case we will require the recipient to use your information consistently with this policy.'
+                },
+                protect: {
+                    title: '9. How we protect your information',
+                    body: 'The security of your personal information is a high priority. We use:\n\n\u2022 encrypted connections (HTTPS) for all traffic;\n\u2022 cryptographic password hashing \u2014 we never store or transmit your password in plain text;\n\u2022 role-based access control, so only authorized administrators can access order and customer information;\n\u2022 an audit trail of sensitive administrative actions;\n\u2022 payment processing fully outsourced to Stripe\u2019s PCI-DSS certified infrastructure, so your card details never touch our systems.\n\nChoosing a password\n\nChoose a password of at least 6 characters with a mix of letters, numbers, and symbols, and never reuse it on other sites. You are responsible for keeping your password secret. We will never ask you for your password by email.'
+                },
+                preferences: {
+                    title: '10. How to manage your preferences',
+                    body: 'Cookie preferences\n\nUse the cookie preferences panel \u2014 available from the footer or section 5 of this policy \u2014 to accept or refuse optional cookie categories at any time. Essential cookies cannot be disabled because the store cannot function without them.\n\nLanguage preference\n\nYou can switch between English and French at any time using the language control in the navigation bar. Your choice is stored only in your own browser.'
+                },
+                requests: {
+                    title: '11. Your rights and personal information requests',
+                    body: 'Under PIPEDA and Law 25, you have the right to:\n\n\u2022 access the personal information we hold about you;\n\u2022 request correction of inaccurate, incomplete, or outdated information;\n\u2022 request deletion of your information, subject to legal retention obligations;\n\u2022 withdraw your consent at any time, free of charge;\n\u2022 receive a copy of your information in a structured, commonly used format (data portability);\n\u2022 close your account.\n\nAccount closure: you can request that your account be closed and your personal information deleted. Certain records \u2014 such as order transactions required for tax and accounting purposes \u2014 will be retained as required by law, and audit log entries are preserved for security accountability.\n\nVerifying requests: to protect your privacy, we will verify your identity before acting on a request, using the email address associated with your account.\n\nTo exercise any of these rights, contact our privacy officer as described below. We will respond as quickly as we can, and no later than 30 days from receipt of your request.'
+                },
+                reminder: {
+                    title: '12. Important reminder about privacy and security',
+                    body: 'Emails sent over the public internet are not secure. Never send sensitive information, such as a payment card number, to us by email. We are not responsible for personal information you transmit over the public internet outside this store\u2019s secure checkout.\n\nTo learn more about protecting your privacy online, visit the website of the Office of the Privacy Commissioner of Canada.'
+                },
+                governingLaw: {
+                    title: '13. Governing law',
+                    body: 'This policy is intended to meet the requirements of Canadian federal law and the laws of the province of Quebec. Any dispute relating to this policy is governed by the laws of Quebec and the federal laws of Canada applicable there.'
+                },
+                contact: {
+                    title: '14. How to contact us',
+                    body: 'E-Commerce is responsible for all personal information under its control. Our privacy officer is accountable for compliance with this policy. For any question, concern, complaint, or personal information request, contact:\n\nPrivacy officer\nEmail: privacy@example.com\nMontreal, Quebec, Canada\n\nWe will respond or investigate as quickly as we can, and no later than 30 days from receipt. If you are not satisfied with our response, you may file a complaint with the Commission d\u2019acc\u00e8s \u00e0 l\u2019information du Qu\u00e9bec (CAI) or the Office of the Privacy Commissioner of Canada.'
+                }
+            }
         }
     }
 } as const;

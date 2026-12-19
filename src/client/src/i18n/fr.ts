@@ -69,6 +69,8 @@ export const fr = {
             about: 'À propos',
             contact: 'Contact',
             navigation: 'Navigation de pied de page',
+            privacy: 'Confidentialité',
+            cookiePreferences: 'Préférences de témoins',
             closing: 'Des choix réfléchis. Des aventures quotidiennes.',
             skip: 'Aller au contenu'
         },
@@ -405,6 +407,89 @@ export const fr = {
             errorDetails: 'Détails de l’erreur',
             requestFailed: 'La requête a échoué',
             requestFailedRetry: 'La requête a échoué. Veuillez réessayer.'
+        },
+        cookies: {
+            bannerTitle: 'Votre vie privée est importante.',
+            bannerBody: 'Nous utilisons des témoins pour vous offrir une expérience de magasinage personnalisée et pour améliorer continuellement notre site. Vous pouvez <strong>Tout accepter</strong> ou gérer vos préférences ci-dessous.',
+            readMore: 'Pour plus d’information, consultez notre',
+            privacyPolicy: 'Politique de confidentialité',
+            acceptAll: 'Tout accepter',
+            rejectAll: 'Tout refuser',
+            managePreferences: 'Gérer les préférences',
+            preferencesTitle: 'Préférences de témoins',
+            preferencesBody: 'Choisissez les catégories de témoins que vous autorisez. Les témoins essentiels sont toujours actifs, car la boutique ne peut fonctionner sans eux. Vous pouvez modifier votre choix en tout temps.',
+            essentialTitle: 'Essentiels',
+            essentialBody: 'Nécessaires à la connexion, à la sécurité, à votre panier, au paiement et à votre préférence de langue. Ils ne peuvent pas être désactivés.',
+            analyticsTitle: 'Analyse',
+            analyticsBody: 'Nous aident à comprendre comment la boutique est utilisée afin de l\u2019améliorer. Aucune donnée d\u2019analyse n\u2019est collectée sans votre consentement.',
+            marketingTitle: 'Marketing',
+            marketingBody: 'Servent à personnaliser les offres et à mesurer les campagnes. Aucun témoin de marketing n\u2019est installé sans votre consentement.',
+            savePreferences: 'Enregistrer mes choix'
+        },
+        privacy: {
+            eyebrow: 'LÉGAL',
+            title: 'Politique de confidentialité.',
+            intro: 'Cette politique explique comment E-Commerce collecte, utilise, communique et protège vos renseignements personnels lorsque vous magasinez sur ce site, conformément à la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, modernisée par la Loi 25.',
+            lastUpdated: 'Dernière mise à jour : {{date}}',
+            manageCookies: 'Gérer les préférences de témoins',
+            sections: {
+                commitment: {
+                    title: '1. Notre engagement en matière de vie privée',
+                    body: 'Nous savons à quel point il est important de protéger vos renseignements personnels. Nous voulons que chaque visite dans cette boutique soit sécuritaire; c\u2019est pourquoi nous avons élaboré cette politique pour expliquer nos pratiques de collecte, d\u2019utilisation et de communication de vos renseignements personnels.\n\nCette politique s\u2019applique uniquement à ce site Web. Nous sommes une boutique exclusivement en ligne : nous n\u2019avons ni succursale physique, ni centre d\u2019appels, ni application mobile.'
+                },
+                collect: {
+                    title: '2. Renseignements que nous collectons',
+                    body: 'Les renseignements que nous collectons dépendent de votre façon d\u2019utiliser la boutique :\n\n\u2022 Compte : votre nom d\u2019affichage, votre courriel et votre mot de passe. Votre mot de passe n\u2019est jamais conservé en clair \u2014 uniquement sous forme d\u2019empreinte cryptographique.\n\u2022 Commandes : votre adresse de livraison, les articles achetés, les montants payés et votre historique de commandes.\n\u2022 Paiement : les paiements sont entièrement traités par Stripe. Nous ne voyons, ne collectons ni ne conservons jamais votre numéro de carte complet. Nous recevons et conservons uniquement le statut du paiement, la marque de la carte et ses quatre derniers chiffres, afin de les afficher dans votre historique de commandes.\n\u2022 Préférences : votre choix de langue et vos choix de témoins, conservés dans votre navigateur.\n\nVous pouvez choisir de ne pas fournir de renseignements personnels. Il pourrait alors nous être impossible de répondre à votre demande \u2014 par exemple, nous ne pouvons pas créer de compte sans courriel ni livrer une commande sans adresse de livraison.\n\nCette boutique s\u2019adresse aux personnes ayant atteint l\u2019âge de la majorité dans leur province de résidence. Si nous apprenons que nous avons collecté des renseignements personnels auprès d\u2019un mineur sans consentement, nous les supprimerons rapidement.'
+                },
+                use: {
+                    title: '3. Comment nous collectons et utilisons vos renseignements',
+                    body: 'Achats en ligne\n\nLorsque vous passez une commande, vous fournissez des coordonnées et une adresse de livraison afin que nous puissions traiter le paiement, exécuter votre commande et communiquer avec vous à son sujet. Les données de votre carte sont saisies directement dans les champs de paiement sécurisés de Stripe et ne passent jamais par nos serveurs.\n\nVotre compte\n\nLorsque vous créez un compte, nous utilisons votre nom d\u2019affichage, votre courriel et votre mot de passe pour créer et sécuriser votre compte, vous connecter et afficher votre historique de commandes.\n\nRester connecté\n\nLorsque vous vous connectez, un témoin d\u2019authentification essentiel vous garde connecté sur votre appareil. Toute personne ayant accès à votre appareil ou à votre navigateur peut utiliser votre compte pendant que vous êtes connecté. Vous êtes responsable de la sécurité de votre appareil; déconnectez-vous sur les appareils partagés.\n\nAdministration des commandes\n\nLes actions effectuées par nos administrateurs \u2014 comme modifier le statut d\u2019une commande ou émettre un remboursement \u2014 sont consignées dans un journal d\u2019audit interne qui inclut l\u2019identité de l\u2019administrateur, l\u2019action et le moment où elle a eu lieu.'
+                },
+                automatic: {
+                    title: '4. Renseignements collectés automatiquement',
+                    body: 'Vous pouvez naviguer dans cette boutique sans fournir de renseignements personnels. Toutefois, notre infrastructure d\u2019hébergement collecte automatiquement des informations techniques standard lors de votre visite, comme votre adresse IP, le type de navigateur et d\u2019appareil utilisé, les pages consultées ainsi que la date et l\u2019heure de votre visite.\n\nCes informations servent à l\u2019administration des systèmes, à la sécurité, à la prévention de la fraude et au bon fonctionnement de la boutique. Nous ne les utilisons pas pour vous identifier personnellement et nous n\u2019exploitons actuellement aucun service d\u2019analyse ou de suivi. Si nous activons un tel service à l\u2019avenir, il ne le sera qu\u2019avec votre consentement, dans le panneau des préférences de témoins.'
+                },
+                cookies: {
+                    title: '5. Témoins et technologies similaires',
+                    body: 'Cette boutique utilise un petit nombre de témoins et d\u2019entrées de stockage du navigateur :\n\nEssentiels \u2014 toujours actifs :\n\u2022 Témoin d\u2019authentification : vous garde connecté de façon sécuritaire.\n\u2022 Témoin du panier (basketId) : relie votre panier à votre navigateur avant et après la connexion.\n\u2022 Témoins Stripe (par exemple __stripe_mid et __stripe_sid) : installés par Stripe lors du paiement pour la prévention de la fraude et la sécurité des paiements.\n\u2022 Préférence de langue (app-language) : mémorise si vous naviguez en français ou en anglais. Conservée dans le stockage local de votre navigateur.\n\u2022 Registre de consentement (cookie-consent) : mémorise les choix faits dans la bannière de consentement. Conservé dans le stockage local.\n\nOptionnels \u2014 seulement avec votre consentement :\n\u2022 Témoins d\u2019analyse : actuellement non utilisés dans cette boutique.\n\u2022 Témoins de marketing : actuellement non utilisés dans cette boutique.\n\nConformément à la Loi 25, aucun témoin non essentiel n\u2019est jamais installé avant l\u2019obtention de votre consentement. Vous pouvez modifier ou retirer votre consentement en tout temps à l\u2019aide du bouton ci-dessous ou du lien de préférences de témoins au pied de page.'
+                },
+                otherUses: {
+                    title: '6. Autres utilisations des renseignements collectés',
+                    body: 'En plus des utilisations décrites ci-dessus, nous pouvons utiliser vos renseignements personnels pour :\n\n\u2022 exécuter les commandes et livrer les produits;\n\u2022 traiter les remboursements, les annulations et les mises à jour de statut des commandes;\n\u2022 détecter la fraude, les erreurs de paiement et les incidents de sécurité, et s\u2019en protéger;\n\u2022 créer et gérer votre compte;\n\u2022 respecter nos obligations légales, fiscales et comptables;\n\u2022 enquêter sur un manquement à une entente ou une contravention à la loi.\n\nNous n\u2019envoyons ni courriels promotionnels ni infolettres, nous n\u2019affichons pas de publicité ciblée par centres d\u2019intérêt et nous ne partageons pas vos renseignements avec des régies publicitaires.'
+                },
+                retention: {
+                    title: '7. Quand vos renseignements sont supprimés',
+                    body: 'Nous conservons vos renseignements seulement le temps nécessaire à des fins commerciales légitimes et pour respecter les exigences légales. Les registres de commandes et de transactions sont conservés pendant la période exigée par les règles fiscales et comptables. Les renseignements du compte sont conservés tant que votre compte est actif, puis supprimés ou anonymisés dans un délai raisonnable après sa fermeture. Les entrées du journal d\u2019audit sont conservées à des fins de sécurité et de reddition de comptes.'
+                },
+                sharing: {
+                    title: '8. Comment nous partageons vos renseignements',
+                    body: 'Nous ne vendons ni ne louons jamais vos renseignements personnels. Nous les communiquons uniquement aux fournisseurs nécessaires au fonctionnement de cette boutique, et seulement dans la mesure requise :\n\n\u2022 Stripe (paiements) : traite votre paiement de façon sécuritaire selon sa propre politique de confidentialité. Stripe agit comme responsable de traitement indépendant pour ses obligations de prévention de la fraude et de conformité.\n\u2022 Cloudinary (images) : héberge les images de produits affichées dans la boutique. Aucun renseignement personnel de client n\u2019est transmis à Cloudinary.\n\u2022 Fournisseurs d\u2019hébergement et d\u2019infrastructure qui conservent des données en notre nom.\n\nCes fournisseurs peuvent traiter des données à l\u2019extérieur du Québec ou du Canada (y compris aux États-Unis). Vos renseignements peuvent alors être accessibles aux forces de l\u2019ordre, aux tribunaux et aux autorités réglementaires de ces territoires. Lorsque des données sont transférées hors du Québec, nous veillons à ce que des protections contractuelles adéquates soient en place, comme l\u2019exige la Loi 25.\n\nNous pouvons aussi communiquer des renseignements lorsque la loi le permet ou l\u2019exige \u2014 par exemple en réponse à une ordonnance d\u2019un tribunal \u2014 ou à un acheteur en cas de vente ou de transfert de tout ou partie de notre entreprise, auquel cas nous exigerons que le destinataire utilise vos renseignements conformément à cette politique.'
+                },
+                protect: {
+                    title: '9. Comment nous protégeons vos renseignements',
+                    body: 'La sécurité de vos renseignements personnels est une priorité. Nous utilisons :\n\n\u2022 des connexions chiffrées (HTTPS) pour tout le trafic;\n\u2022 le hachage cryptographique des mots de passe \u2014 nous ne conservons ni ne transmettons jamais votre mot de passe en clair;\n\u2022 le contrôle d\u2019accès par rôles, afin que seuls les administrateurs autorisés puissent accéder aux commandes et aux renseignements des clients;\n\u2022 un journal d\u2019audit des actions administratives sensibles;\n\u2022 un traitement des paiements entièrement confié à l\u2019infrastructure certifiée PCI-DSS de Stripe, afin que les données de votre carte ne touchent jamais à nos systèmes.\n\nChoisir un mot de passe\n\nChoisissez un mot de passe d\u2019au moins 6 caractères combinant lettres, chiffres et symboles, et ne le réutilisez jamais sur d\u2019autres sites. Vous êtes responsable de garder votre mot de passe secret. Nous ne vous demanderons jamais votre mot de passe par courriel.'
+                },
+                preferences: {
+                    title: '10. Comment gérer vos préférences',
+                    body: 'Préférences de témoins\n\nUtilisez le panneau des préférences de témoins \u2014 accessible depuis le pied de page ou la section 5 de cette politique \u2014 pour accepter ou refuser les catégories de témoins optionnels en tout temps. Les témoins essentiels ne peuvent pas être désactivés, car la boutique ne peut fonctionner sans eux.\n\nPréférence de langue\n\nVous pouvez passer du français à l\u2019anglais en tout temps à l\u2019aide du contrôle de langue dans la barre de navigation. Votre choix est conservé uniquement dans votre propre navigateur.'
+                },
+                requests: {
+                    title: '11. Vos droits et demandes de renseignements personnels',
+                    body: 'En vertu de la LPRPDE et de la Loi 25, vous avez le droit de :\n\n\u2022 accéder aux renseignements personnels que nous détenons à votre sujet;\n\u2022 demander la correction de renseignements inexacts, incomplets ou périmés;\n\u2022 demander la suppression de vos renseignements, sous réserve des obligations légales de conservation;\n\u2022 retirer votre consentement en tout temps, sans frais;\n\u2022 recevoir une copie de vos renseignements dans un format structuré et couramment utilisé (portabilité des données);\n\u2022 fermer votre compte.\n\nFermeture de compte : vous pouvez demander la fermeture de votre compte et la suppression de vos renseignements personnels. Certains registres \u2014 comme les transactions de commandes requises à des fins fiscales et comptables \u2014 seront conservés comme l\u2019exige la loi, et les entrées du journal d\u2019audit sont préservées pour la reddition de comptes en matière de sécurité.\n\nVérification des demandes : pour protéger votre vie privée, nous vérifierons votre identité avant de donner suite à une demande, à l\u2019aide du courriel associé à votre compte.\n\nPour exercer l\u2019un de ces droits, contactez notre responsable de la protection des renseignements personnels comme indiqué ci-dessous. Nous répondrons le plus rapidement possible, et au plus tard 30 jours après la réception de votre demande.'
+                },
+                reminder: {
+                    title: '12. Rappel important sur la vie privée et la sécurité',
+                    body: 'Les courriels envoyés sur l\u2019internet public ne sont pas sécurisés. Ne nous envoyez jamais de renseignements sensibles, comme un numéro de carte de paiement, par courriel. Nous ne sommes pas responsables des renseignements personnels que vous transmettez sur l\u2019internet public en dehors du paiement sécurisé de cette boutique.\n\nPour en savoir plus sur la protection de votre vie privée en ligne, visitez le site du Commissariat à la protection de la vie privée du Canada.'
+                },
+                governingLaw: {
+                    title: '13. Loi applicable',
+                    body: 'Cette politique vise à respecter les exigences du droit fédéral canadien et des lois de la province de Québec. Tout litige relatif à cette politique est régi par les lois du Québec et les lois fédérales du Canada qui y sont applicables.'
+                },
+                contact: {
+                    title: '14. Comment nous joindre',
+                    body: 'E-Commerce est responsable de tous les renseignements personnels sous son contrôle. Notre responsable de la protection des renseignements personnels doit rendre compte de la conformité à cette politique. Pour toute question, préoccupation, plainte ou demande de renseignements personnels, contactez :\n\nResponsable de la protection des renseignements personnels\nCourriel : privacy@example.com\nMontréal, Québec, Canada\n\nNous répondrons ou enquêterons le plus rapidement possible, et au plus tard 30 jours après réception. Si vous n\u2019êtes pas satisfait de notre réponse, vous pouvez déposer une plainte auprès de la Commission d\u2019accès à l\u2019information du Québec (CAI) ou du Commissariat à la protection de la vie privée du Canada.'
+                }
+            }
         }
     }
 } as const;

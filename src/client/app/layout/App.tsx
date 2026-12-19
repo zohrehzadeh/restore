@@ -4,6 +4,8 @@ import { Box, Container, CssBaseline, Divider, Link, Stack, ThemeProvider, Typog
 import { Link as RouterLink, Outlet } from 'react-router-dom';
 import { useAppSelector } from '../store/store';
 import NavBar from './NavBar';
+import CookieConsent from '../shared/components/CookieConsent';
+import { openCookiePreferences } from '../../src/lib/consent';
 import { createStoreTheme } from './theme';
 import { normalizeLanguage } from '../../src/i18n';
 
@@ -34,6 +36,8 @@ function App() {
                 <Link component={RouterLink} to="/catalog" color="text.primary" underline="hover" variant="body2">{t('footer.shop')}</Link>
                 <Link component={RouterLink} to="/about" color="text.primary" underline="hover" variant="body2">{t('footer.about')}</Link>
                 <Link component={RouterLink} to="/contact" color="text.primary" underline="hover" variant="body2">{t('footer.contact')}</Link>
+                <Link component={RouterLink} to="/privacy" color="text.primary" underline="hover" variant="body2">{t('footer.privacy')}</Link>
+                <Link component="button" type="button" onClick={openCookiePreferences} color="text.primary" underline="hover" variant="body2" sx={{ background: 'none', border: 'none', p: 0, cursor: 'pointer', fontFamily: 'inherit' }}>{t('footer.cookiePreferences')}</Link>
               </Stack>
             </Box>
             <Divider />
@@ -44,6 +48,7 @@ function App() {
           </Container>
         </Box>
       </Box>
+      <CookieConsent />
     </ThemeProvider>
   );
 }
