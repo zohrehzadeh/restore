@@ -16,6 +16,9 @@ import CheckoutSuccess from "../../features/checkout/CheckoutSuccess";
 import OrdersPage from "../../features/orders/OrdersPage";
 import OrderDetailedPage from "../../features/orders/OrderDetailedPage";
 import InventoryPage from "../../features/admin/InventoryPage";
+import AdminDashboardPage from "../../features/admin/AdminDashboardPage";
+import AdminOrdersPage from "../../features/admin/AdminOrdersPage";
+import AdminUsersPage from "../../features/admin/AdminUsersPage";
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +32,9 @@ export const router = createBrowserRouter([
         {path: 'orders/:id', element: <OrderDetailedPage />}
       ]},
       {element: <RequireAuth roles={['Admin']} />, children: [
+        {path: 'admin', element: <AdminDashboardPage />},
+        {path: 'admin/orders', element: <AdminOrdersPage />},
+        {path: 'admin/users', element: <AdminUsersPage />},
         {path: 'inventory', element: <InventoryPage />}
       ]},
       { path: '', element: <HomePage /> },

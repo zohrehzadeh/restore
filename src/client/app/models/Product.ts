@@ -7,4 +7,6 @@ export type Product = {
     type: string;
     brand: string;
     quantity: number;
+    isActive: boolean;
+    deletedAt?: string | null;
   };

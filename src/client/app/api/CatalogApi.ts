@@ -19,7 +19,8 @@ export const catalogApi = createApi({
                     pageSize: params.pageSize,
                     ...(params.searchTerm.trim() && { searchTerm: params.searchTerm.trim() }),
                     ...(params.brands.length > 0 && { brands: params.brands.join(',') }),
-                    ...(params.types.length > 0 && { types: params.types.join(',') })
+                    ...(params.types.length > 0 && { types: params.types.join(',') }),
+                    ...(params.includeInactive && { includeInactive: true })
                 }
             }),
             transformResponse: (items: Product[], meta): ProductsResponse => ({

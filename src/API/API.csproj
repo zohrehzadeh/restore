@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ecommerce-api-7f2e09bb-6f3f-49f5-a2a4-e25c65d2e663</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

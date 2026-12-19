@@ -21,5 +21,7 @@ namespace API.RequestHelpers
 
         [Range(1, 50)]
         public int PageSize { get; set; } = 8;
+
+        public bool IncludeInactive { get; set; }
     }
 }

@@ -11,5 +11,7 @@ namespace API.Enteties
         public required string Brand { get; set; }
         public int Quantity { get; set; }
         public string? PublicId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime? DeletedAt { get; set; }
     }
 }

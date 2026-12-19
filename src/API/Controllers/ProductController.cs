@@ -3,6 +3,7 @@ using API.Data;
 using API.DTOs;
 using API.Enteties;
 using API.Extensions;
+using API.Filters;
 using API.RequestHelpers;
 using API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -13,14 +14,20 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProductsController(StoreContext context, IImageService imageService) : ControllerBase
+    public class ProductsController(
+        StoreContext context,
+        IImageService imageService) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<Product>>> GetProducts(
             [FromQuery] ProductParams productParams, CancellationToken cancellationToken)
         {
-            var query = context.Products
-                .AsNoTracking()
+            var query = context.Products.AsNoTracking();
+
+            if (!productParams.IncludeInactive || !User.IsInRole("Admin"))
+                query = query.Where(product => product.IsActive);
+
+            query = query
                 .Search(productParams.SearchTerm)
                 .Filter(productParams.Brands, productParams.Types)
                 .Sort(productParams.OrderBy);
@@ -42,12 +49,14 @@ namespace API.Controllers
         public async Task<IActionResult> GetFilters(CancellationToken cancellationToken)
         {
             var brands = await context.Products
+                .Where(product => product.IsActive)
                 .Select(product => product.Brand)
                 .Distinct()
                 .OrderBy(brand => brand)
                 .ToListAsync(cancellationToken);
 
             var types = await context.Products
+                .Where(product => product.IsActive)
                 .Select(product => product.Type)
                 .Distinct()
                 .OrderBy(type => type)
@@ -59,13 +68,15 @@ namespace API.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Product>> GetProduct(int id)
         {
-             var product = await context.Products.FirstOrDefaultAsync(p => p.Id == id);
+             var product = await context.Products.FirstOrDefaultAsync(p =>
+                p.Id == id && (p.IsActive || User.IsInRole("Admin")));
             
             if (product == null) return NotFound("Product not found");
             return Ok(product);
         }
 
         [Authorize(Roles = "Admin")]
+        [AuditLog("ProductCreated", "Product", Details = "{productDto.Name}")]
         [HttpPost]
         public async Task<ActionResult<Product>> CreateProduct(
             [FromForm] CreateProductDto productDto, CancellationToken cancellationToken)
@@ -97,6 +108,7 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [AuditLog("ProductUpdated", "Product", Details = "{productDto.Name}")]
         [HttpPut("{id:int}")]
         public async Task<ActionResult> UpdateProduct(
             int id, [FromForm] UpdateProductDto productDto, CancellationToken cancellationToken)
@@ -124,13 +136,16 @@ namespace API.Controllers
             product.Brand = productDto.Brand.Trim();
             product.Quantity = productDto.Quantity;
 
-            var saved = await context.SaveChangesAsync(cancellationToken) > 0;
-            if (!saved)
+            try
+            {
+                await context.SaveChangesAsync(cancellationToken);
+            }
+            catch
             {
                 if (uploadedPublicId != null)
-                    await imageService.DeleteImageAsync(uploadedPublicId, cancellationToken);
+                    await imageService.DeleteImageAsync(uploadedPublicId, CancellationToken.None);
 
-                return BadRequest("Problem updating the product.");
+                throw;
             }
 
             if (uploadedPublicId != null && !string.IsNullOrWhiteSpace(previousPublicId))
@@ -140,21 +155,43 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [AuditLog("ProductDeactivated", "Product")]
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> DeleteProduct(int id, CancellationToken cancellationToken)
         {
             var product = await context.Products.FindAsync([id], cancellationToken);
             if (product == null) return NotFound("Product not found");
+            if (!product.IsActive) return NoContent();
 
-            var publicId = product.PublicId;
-            context.Products.Remove(product);
+            product.IsActive = false;
+            product.DeletedAt = DateTime.UtcNow;
+
+            var basketItems = await context.Set<BasketItem>()
+                .Where(item => item.ProductId == id)
+                .ToListAsync(cancellationToken);
+            context.Set<BasketItem>().RemoveRange(basketItems);
+
+            HttpContext.SetAuditDetails(product.Name);
             var saved = await context.SaveChangesAsync(cancellationToken) > 0;
-            if (!saved) return BadRequest("Problem deleting the product.");
+            if (!saved) return BadRequest("Problem deactivating the product.");
 
-            if (!string.IsNullOrWhiteSpace(publicId))
-                await imageService.DeleteImageAsync(publicId, cancellationToken);
+            return NoContent();
+        }
 
-            return Ok();
+        [Authorize(Roles = "Admin")]
+        [AuditLog("ProductRestored", "Product")]
+        [HttpPost("{id:int}/restore")]
+        public async Task<ActionResult> RestoreProduct(int id, CancellationToken cancellationToken)
+        {
+            var product = await context.Products.FindAsync([id], cancellationToken);
+            if (product == null) return NotFound("Product not found");
+
+            product.IsActive = true;
+            product.DeletedAt = null;
+            HttpContext.SetAuditDetails(product.Name);
+            await context.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
         }
     }
 }

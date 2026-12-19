@@ -188,7 +188,8 @@ namespace API.Controllers
                 var transitioned = await context.Orders
                     .Where(existing => existing.Id == order.Id && existing.OrderStatus == OrderStatus.Pending)
                     .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(existing => existing.OrderStatus, OrderStatus.PaymentFailed));
+                        .SetProperty(existing => existing.OrderStatus, OrderStatus.PaymentFailed)
+                        .SetProperty(existing => existing.InventoryRestored, true));
 
                 if (transitioned == 0) return true;
 

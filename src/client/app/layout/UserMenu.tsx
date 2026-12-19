@@ -1,4 +1,4 @@
-import { AccountCircleOutlined, Inventory2Outlined, ListAlt, Logout } from '@mui/icons-material';
+import { AccountCircleOutlined, DashboardOutlined, Inventory2Outlined, ListAlt, Logout, PeopleOutlined } from '@mui/icons-material';
 import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -60,10 +60,24 @@ export default function UserMenu({ user }: { user: User }) {
                     <ListItemText>Orders</ListItemText>
                 </MenuItem>
                 {user.roles.includes('Admin') && (
-                    <MenuItem component={Link} to="/inventory" onClick={handleClose}>
-                        <ListItemIcon><Inventory2Outlined fontSize="small" /></ListItemIcon>
-                        <ListItemText>Inventory</ListItemText>
-                    </MenuItem>
+                    <div>
+                        <MenuItem component={Link} to="/admin" onClick={handleClose}>
+                            <ListItemIcon><DashboardOutlined fontSize="small" /></ListItemIcon>
+                            <ListItemText>Admin dashboard</ListItemText>
+                        </MenuItem>
+                        <MenuItem component={Link} to="/admin/orders" onClick={handleClose}>
+                            <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
+                            <ListItemText>Order operations</ListItemText>
+                        </MenuItem>
+                        <MenuItem component={Link} to="/inventory" onClick={handleClose}>
+                            <ListItemIcon><Inventory2Outlined fontSize="small" /></ListItemIcon>
+                            <ListItemText>Inventory</ListItemText>
+                        </MenuItem>
+                        <MenuItem component={Link} to="/admin/users" onClick={handleClose}>
+                            <ListItemIcon><PeopleOutlined fontSize="small" /></ListItemIcon>
+                            <ListItemText>Users</ListItemText>
+                        </MenuItem>
+                    </div>
                 )}
                 <MenuItem onClick={handleLogout}>
                     <ListItemIcon><Logout fontSize="small" /></ListItemIcon>

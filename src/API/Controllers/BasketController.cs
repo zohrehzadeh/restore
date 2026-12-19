@@ -29,6 +29,7 @@ namespace API.Controllers
 
             var product = await context.Products.FindAsync(productId);
             if (product == null) return NotFound();
+            if (!product.IsActive) return BadRequest("This product is no longer available.");
 
             var basket = await RetrieveBasket();
             await ResetPaidBasket(basket);

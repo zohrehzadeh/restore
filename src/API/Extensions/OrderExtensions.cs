@@ -25,7 +25,17 @@ namespace API.Extensions
                         ? nameof(OrderStatus.PaymentReceived)
                         : order.OrderStatus == OrderStatus.PaymentFailed
                             ? nameof(OrderStatus.PaymentFailed)
-                            : nameof(OrderStatus.PaymentMismatch),
+                            : order.OrderStatus == OrderStatus.PaymentMismatch
+                                ? nameof(OrderStatus.PaymentMismatch)
+                                : order.OrderStatus == OrderStatus.Processing
+                                    ? nameof(OrderStatus.Processing)
+                                    : order.OrderStatus == OrderStatus.Shipped
+                                        ? nameof(OrderStatus.Shipped)
+                                        : order.OrderStatus == OrderStatus.Delivered
+                                            ? nameof(OrderStatus.Delivered)
+                                            : order.OrderStatus == OrderStatus.Cancelled
+                                                ? nameof(OrderStatus.Cancelled)
+                                                : nameof(OrderStatus.Refunded),
                 OrderItems = order.OrderItems.Select(item => new OrderItemDto
                 {
                     ProductId = item.ItemOrdered.ProductId,

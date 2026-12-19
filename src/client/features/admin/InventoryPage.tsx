@@ -1,8 +1,9 @@
-import { Add, DeleteOutlined, EditOutlined } from '@mui/icons-material';
+import { Add, DeleteOutlined, EditOutlined, RestoreOutlined } from '@mui/icons-material';
 import {
     Alert,
     Box,
     Button,
+    Chip,
     Dialog,
     DialogActions,
     DialogContent,
@@ -21,7 +22,7 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { useDeleteProductMutation } from '../../app/api/adminApi';
+import { useDeleteProductMutation, useRestoreProductMutation } from '../../app/api/adminApi';
 import { useFetchProductsQuery } from '../../app/api/CatalogApi';
 import type { Product } from '../../app/models/Product';
 import AppPagination from '../../app/shared/components/AppPagination';
@@ -33,8 +34,10 @@ import ProductForm from './ProductForm';
 export default function InventoryPage() {
     const productParams = useAppSelector(state => state.catalog);
     const dispatch = useAppDispatch();
-    const { data, isLoading, isFetching, isError, refetch } = useFetchProductsQuery(productParams);
+    const inventoryParams = { ...productParams, includeInactive: true };
+    const { data, isLoading, isFetching, isError, refetch } = useFetchProductsQuery(inventoryParams);
     const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
+    const [restoreProduct, { isLoading: isRestoring }] = useRestoreProductMutation();
     const [formOpen, setFormOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
@@ -62,8 +65,17 @@ export default function InventoryPage() {
         try {
             await deleteProduct(deletedId).unwrap();
             if (lastItemOnPage) dispatch(setPageNumber(productParams.pageNumber - 1));
-            toast.success('Product deleted successfully.');
+            toast.success('Product deactivated successfully.');
             setDeleteTarget(null);
+        } catch {
+            return;
+        }
+    };
+
+    const restore = async (product: Product) => {
+        try {
+            await restoreProduct(product.id).unwrap();
+            toast.success(`${product.name} restored successfully.`);
         } catch {
             return;
         }
@@ -120,7 +132,10 @@ export default function InventoryPage() {
                                             />
                                             <Box>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{product.name}</Typography>
-                                                <Typography variant="caption" color="text.secondary">#{product.id}</Typography>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                    <Typography variant="caption" color="text.secondary">#{product.id}</Typography>
+                                                    {!product.isActive && <Chip size="small" color="warning" label="Inactive" />}
+                                                </Box>
                                             </Box>
                                         </Box>
                                     </TableCell>
@@ -134,11 +149,21 @@ export default function InventoryPage() {
                                                 <EditOutlined />
                                             </IconButton>
                                         </Tooltip>
-                                        <Tooltip title="Delete product">
-                                            <IconButton color="error" onClick={() => setDeleteTarget(product)} aria-label={`Delete ${product.name}`}>
-                                                <DeleteOutlined />
-                                            </IconButton>
-                                        </Tooltip>
+                                        {product.isActive ? (
+                                            <Tooltip title="Deactivate product">
+                                                <IconButton color="error" onClick={() => setDeleteTarget(product)} aria-label={`Deactivate ${product.name}`}>
+                                                    <DeleteOutlined />
+                                                </IconButton>
+                                            </Tooltip>
+                                        ) : (
+                                            <Tooltip title="Restore product">
+                                                <span>
+                                                    <IconButton color="success" disabled={isRestoring} onClick={() => restore(product)} aria-label={`Restore ${product.name}`}>
+                                                        <RestoreOutlined />
+                                                    </IconButton>
+                                                </span>
+                                            </Tooltip>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -164,17 +189,17 @@ export default function InventoryPage() {
             </Dialog>
 
             <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-                <DialogTitle>Delete product?</DialogTitle>
+                <DialogTitle>Deactivate product?</DialogTitle>
                 <DialogContent>
                     <Typography>
-                        Delete “{deleteTarget?.name}” from the catalog and all open baskets?
-                        Existing orders keep their purchased product snapshots.
+                        Deactivate “{deleteTarget?.name}” and remove it from the public catalog and open baskets?
+                        Existing orders keep their purchased product snapshots, and admins can restore it later.
                     </Typography>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setDeleteTarget(null)} disabled={isDeleting}>Cancel</Button>
                     <Button color="error" variant="contained" onClick={confirmDelete} loading={isDeleting}>
-                        Delete
+                        Deactivate
                     </Button>
                 </DialogActions>
             </Dialog>

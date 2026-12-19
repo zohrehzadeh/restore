@@ -12,6 +12,7 @@ namespace API.Enteties.OrderAggregate
         public long Discount { get; set; }
         public required string PaymentIntentId { get; set; }
         public OrderStatus OrderStatus { get; set; } = OrderStatus.Pending;
+        public bool InventoryRestored { get; set; }
         public required PaymentSummary PaymentSummary { get; set; }
 
         public long GetTotal() => Subtotal + DeliveryFee - Discount;

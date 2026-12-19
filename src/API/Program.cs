@@ -16,13 +16,19 @@ builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection(
 builder.Services.AddTransient<ExceptionMiddleware>();
 builder.Services.AddScoped<PaymentsService>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<StoreContext>("ecommercedb");
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);
+});
 builder.Services.AddIdentityApiEndpoints<User>(opt =>
 {
     opt.User.RequireUniqueEmail = true;
+    opt.SignIn.RequireConfirmedAccount = false;
 })
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<StoreContext>();

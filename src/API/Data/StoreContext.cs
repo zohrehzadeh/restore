@@ -11,6 +11,7 @@ namespace API.Data
         public required DbSet<Product> Products { get; set; }
         public required DbSet<Basket> Baskets { get; set; }
         public required DbSet<Order> Orders { get; set; }
+        public required DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +35,9 @@ namespace API.Data
             modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
             modelBuilder.Entity<Order>().HasIndex(order => order.PaymentIntentId).IsUnique();
             modelBuilder.Entity<Order>().HasIndex(order => order.BuyerEmail);
+            modelBuilder.Entity<Product>().HasIndex(product => product.IsActive);
+            modelBuilder.Entity<AuditLog>().HasIndex(log => log.CreatedAt);
+            modelBuilder.Entity<AuditLog>().HasIndex(log => new { log.EntityName, log.EntityId });
             modelBuilder.Entity<Order>()
                 .HasMany(order => order.OrderItems)
                 .WithOne()

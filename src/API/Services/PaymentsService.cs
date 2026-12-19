@@ -33,6 +33,18 @@ namespace API.Services
         public async Task<bool> IsPaymentIntentSucceeded(string paymentIntentId) =>
             (await GetPaymentIntent(paymentIntentId))?.Status == "succeeded";
 
+        public async Task<Refund> RefundPaymentIntent(string paymentIntentId, string idempotencyKey)
+        {
+            var secretKey = config["StripeSettings:SecretKey"];
+            if (string.IsNullOrWhiteSpace(secretKey))
+                throw new InvalidOperationException("Stripe secret key is not configured.");
+
+            var service = new RefundService(new StripeClient(secretKey));
+            return await service.CreateAsync(
+                new RefundCreateOptions { PaymentIntent = paymentIntentId },
+                new RequestOptions { IdempotencyKey = idempotencyKey });
+        }
+
         public async Task<PaymentIntent> CreateOrUpdatePaymentIntent(Basket basket)
         {
             var service = CreateService();

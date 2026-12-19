@@ -5,6 +5,11 @@ namespace API.Enteties.OrderAggregate
         Pending,
         PaymentReceived,
         PaymentFailed,
-        PaymentMismatch
+        PaymentMismatch,
+        Processing,
+        Shipped,
+        Delivered,
+        Cancelled,
+        Refunded
     }
 }

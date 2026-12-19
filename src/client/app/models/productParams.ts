@@ -7,4 +7,5 @@ export type ProductParams = {
     types: string[];
     pageNumber: number;
     pageSize: number;
+    includeInactive?: boolean;
 };

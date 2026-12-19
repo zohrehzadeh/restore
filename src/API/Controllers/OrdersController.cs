@@ -60,7 +60,7 @@ namespace API.Controllers
                     : Forbid();
 
             var unavailableItem = basket.Items.FirstOrDefault(item =>
-                item.Quantity <= 0 || item.Quantity > item.Product.Quantity);
+                !item.Product.IsActive || item.Quantity <= 0 || item.Quantity > item.Product.Quantity);
 
             if (unavailableItem != null)
                 return BadRequest($"'{unavailableItem.Product.Name}' is unavailable in the requested quantity.");
