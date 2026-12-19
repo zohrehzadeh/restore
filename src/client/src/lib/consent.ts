@@ -35,7 +35,19 @@ const parse = (raw: string | null): ConsentRecord | null => {
     }
 };
 
-export const getConsent = (): ConsentRecord | null => parse(window.localStorage.getItem(STORAGE_KEY));
+let cachedRaw: string | null | undefined;
+let cachedRecord: ConsentRecord | null = null;
+
+const getSnapshot = (): ConsentRecord | null => {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== cachedRaw) {
+        cachedRaw = raw;
+        cachedRecord = parse(raw);
+    }
+    return cachedRecord;
+};
+
+export const getConsent = (): ConsentRecord | null => getSnapshot();
 
 export const saveConsent = (categories: Pick<ConsentCategories, 'analytics' | 'marketing'>): ConsentRecord => {
     const record: ConsentRecord = {
@@ -59,6 +71,6 @@ const subscribe = (listener: () => void) => {
 };
 
 export const useConsent = (): ConsentRecord | null =>
-    useSyncExternalStore(subscribe, getConsent, () => null);
+    useSyncExternalStore(subscribe, getSnapshot, () => null);
 
 export const openCookiePreferences = () => window.dispatchEvent(new Event('open-cookie-preferences'));
