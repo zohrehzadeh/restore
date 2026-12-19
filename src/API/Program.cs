@@ -1,6 +1,7 @@
 using API.Data;
 using API.Enteties;
 using API.Middleware;
+using API.RequestHelpers;
 using API.Services;
 using Microsoft.AspNetCore.Identity;
 
@@ -11,8 +12,10 @@ builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection("Cloudinary"));
 builder.Services.AddTransient<ExceptionMiddleware>();
 builder.Services.AddScoped<PaymentsService>();
+builder.Services.AddScoped<IImageService, ImageService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 builder.AddServiceDefaults();

@@ -1,4 +1,4 @@
-import { AccountCircleOutlined, ListAlt, Logout } from '@mui/icons-material';
+import { AccountCircleOutlined, Inventory2Outlined, ListAlt, Logout } from '@mui/icons-material';
 import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -59,6 +59,12 @@ export default function UserMenu({ user }: { user: User }) {
                     <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
                     <ListItemText>Orders</ListItemText>
                 </MenuItem>
+                {user.roles.includes('Admin') && (
+                    <MenuItem component={Link} to="/inventory" onClick={handleClose}>
+                        <ListItemIcon><Inventory2Outlined fontSize="small" /></ListItemIcon>
+                        <ListItemText>Inventory</ListItemText>
+                    </MenuItem>
+                )}
                 <MenuItem onClick={handleLogout}>
                     <ListItemIcon><Logout fontSize="small" /></ListItemIcon>
                     <ListItemText>Logout</ListItemText>

@@ -8,6 +8,7 @@ import { parsePagination } from "../models/pagination";
 export const catalogApi = createApi({
     reducerPath: 'catalogApi',
     baseQuery: baseQueryWithErrorHandling,
+    tagTypes: ['Product'],
     endpoints: (builder) => ({
         fetchProducts: builder.query<ProductsResponse, ProductParams>({
             query: (params) => ({
@@ -24,13 +25,16 @@ export const catalogApi = createApi({
             transformResponse: (items: Product[], meta): ProductsResponse => ({
                 items,
                 pagination: parsePagination(meta?.response?.headers.get('Pagination') ?? null)
-            })
+            }),
+            providesTags: [{ type: 'Product', id: 'LIST' }]
         }),
         fetchFilters: builder.query<ProductFilters, void>({
-            query: () => 'products/filters'
+            query: () => 'products/filters',
+            providesTags: [{ type: 'Product', id: 'FILTERS' }]
         }),
         fetchProductDetails: builder.query<Product, number>({
-            query: (id: number) => `products/${id}`
+            query: (id: number) => `products/${id}`,
+            providesTags: (_, __, id) => [{ type: 'Product', id }]
         })
     })
 });

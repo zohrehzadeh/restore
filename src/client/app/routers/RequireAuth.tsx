@@ -1,7 +1,7 @@
 import { useUserInfoQuery } from '../api/accountApi'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-export default function RequireAuth() {
+export default function RequireAuth({ roles }: { roles?: string[] }) {
   const {data: user, isLoading} = useUserInfoQuery();
   const location = useLocation();
   if (isLoading) {
@@ -9,6 +9,9 @@ export default function RequireAuth() {
   }
   if(!user){
     return <Navigate to="/login" state={{from: location}} replace />;
+  }
+  if (roles?.length && !roles.some(role => user.roles.includes(role))) {
+    return <Navigate to="/" replace />;
   }
   return (
     <Outlet/>

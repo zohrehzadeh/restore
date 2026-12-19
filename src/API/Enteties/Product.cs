@@ -10,5 +10,6 @@ namespace API.Enteties
         public required string Type { get; set; }
         public required string Brand { get; set; }
         public int Quantity { get; set; }
+        public string? PublicId { get; set; }
     }
 }

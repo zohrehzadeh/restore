@@ -1,8 +1,11 @@
 using System.Text.Json;
 using API.Data;
+using API.DTOs;
 using API.Enteties;
 using API.Extensions;
 using API.RequestHelpers;
+using API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +13,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProductsController(StoreContext context) : ControllerBase
+    public class ProductsController(StoreContext context, IImageService imageService) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<Product>>> GetProducts(
@@ -60,6 +63,98 @@ namespace API.Controllers
             
             if (product == null) return NotFound("Product not found");
             return Ok(product);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public async Task<ActionResult<Product>> CreateProduct(
+            [FromForm] CreateProductDto productDto, CancellationToken cancellationToken)
+        {
+            var uploadResult = await imageService.AddImageAsync(productDto.File, cancellationToken);
+            if (uploadResult.Error != null) return BadRequest(uploadResult.Error.Message);
+
+            var product = new Product
+            {
+                Name = productDto.Name.Trim(),
+                Description = productDto.Description.Trim(),
+                Price = productDto.Price,
+                PictureUrl = uploadResult.SecureUrl.AbsoluteUri,
+                PublicId = uploadResult.PublicId,
+                Type = productDto.Type.Trim(),
+                Brand = productDto.Brand.Trim(),
+                Quantity = productDto.Quantity
+            };
+
+            context.Products.Add(product);
+            var saved = await context.SaveChangesAsync(cancellationToken) > 0;
+            if (!saved)
+            {
+                await imageService.DeleteImageAsync(uploadResult.PublicId, cancellationToken);
+                return BadRequest("Problem creating the product.");
+            }
+
+            return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult> UpdateProduct(
+            int id, [FromForm] UpdateProductDto productDto, CancellationToken cancellationToken)
+        {
+            var product = await context.Products.FindAsync([id], cancellationToken);
+            if (product == null) return NotFound("Product not found");
+
+            var previousPublicId = product.PublicId;
+            string? uploadedPublicId = null;
+
+            if (productDto.File != null)
+            {
+                var uploadResult = await imageService.AddImageAsync(productDto.File, cancellationToken);
+                if (uploadResult.Error != null) return BadRequest(uploadResult.Error.Message);
+
+                uploadedPublicId = uploadResult.PublicId;
+                product.PictureUrl = uploadResult.SecureUrl.AbsoluteUri;
+                product.PublicId = uploadResult.PublicId;
+            }
+
+            product.Name = productDto.Name.Trim();
+            product.Description = productDto.Description.Trim();
+            product.Price = productDto.Price;
+            product.Type = productDto.Type.Trim();
+            product.Brand = productDto.Brand.Trim();
+            product.Quantity = productDto.Quantity;
+
+            var saved = await context.SaveChangesAsync(cancellationToken) > 0;
+            if (!saved)
+            {
+                if (uploadedPublicId != null)
+                    await imageService.DeleteImageAsync(uploadedPublicId, cancellationToken);
+
+                return BadRequest("Problem updating the product.");
+            }
+
+            if (uploadedPublicId != null && !string.IsNullOrWhiteSpace(previousPublicId))
+                await imageService.DeleteImageAsync(previousPublicId, cancellationToken);
+
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> DeleteProduct(int id, CancellationToken cancellationToken)
+        {
+            var product = await context.Products.FindAsync([id], cancellationToken);
+            if (product == null) return NotFound("Product not found");
+
+            var publicId = product.PublicId;
+            context.Products.Remove(product);
+            var saved = await context.SaveChangesAsync(cancellationToken) > 0;
+            if (!saved) return BadRequest("Problem deleting the product.");
+
+            if (!string.IsNullOrWhiteSpace(publicId))
+                await imageService.DeleteImageAsync(publicId, cancellationToken);
+
+            return Ok();
         }
     }
 }
