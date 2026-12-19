@@ -56,7 +56,11 @@ namespace API.Services
                 {
                     return await service.UpdateAsync(
                         basket.PaymentIntentId,
-                        new PaymentIntentUpdateOptions { Amount = amount });
+                        new PaymentIntentUpdateOptions
+                        {
+                            Amount = amount,
+                            AllowedPaymentMethodTypes = ["card"]
+                        });
                 }
             }
 
@@ -64,10 +68,7 @@ namespace API.Services
             {
                 Amount = amount,
                 Currency = "usd",
-                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
-                {
-                    Enabled = true
-                }
+                AllowedPaymentMethodTypes = ["card"]
             });
         }
     }

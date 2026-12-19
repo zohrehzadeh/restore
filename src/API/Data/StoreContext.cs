@@ -1,4 +1,5 @@
 using API.Enteties;
+using API.Enteties.OrderAggregate;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace API.Data
     {
         public required DbSet<Product> Products { get; set; }
         public required DbSet<Basket> Baskets { get; set; }
+        public required DbSet<Order> Orders { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,6 +32,12 @@ namespace API.Data
                 .HasIndex(item => new { item.BasketId, item.ProductId })
                 .IsUnique();
             modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
+            modelBuilder.Entity<Order>().HasIndex(order => order.PaymentIntentId).IsUnique();
+            modelBuilder.Entity<Order>().HasIndex(order => order.BuyerEmail);
+            modelBuilder.Entity<Order>()
+                .HasMany(order => order.OrderItems)
+                .WithOne()
+                .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<IdentityRole>()
             .HasData(
                 new IdentityRole { Id = "e069461a-10cf-4abf-9930-d070b2a7e40f", ConcurrencyStamp = "Member", Name = "Member", NormalizedName = "MEMBER" },

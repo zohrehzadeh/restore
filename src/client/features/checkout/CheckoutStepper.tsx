@@ -3,9 +3,12 @@ import { Alert, Box, Button, Checkbox, FormControlLabel, Paper, Stack, Step, Ste
 import { AddressElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { ConfirmationToken } from '@stripe/stripe-js';
 import { useBeforeUnload, useBlocker, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useFetchAddressQuery, useUpdateUserAddressMutation } from '../../app/api/accountApi';
 import { useSynchronizePaymentMutation } from '../../app/api/checkoutApi';
+import { useCreateOrderMutation } from '../../app/api/orderApi';
 import type { Basket } from '../../app/models/basket';
+import type { CreateOrder } from '../../app/models/order';
 import { currencyFormat, getBasketTotals } from '../basket/basketUtils';
 import Review from './Review';
 import { checkoutError } from './checkoutUtils';
@@ -19,6 +22,7 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
     const { data: savedAddress, isLoading: addressLoading, isError: addressError } = useFetchAddressQuery();
     const [updateAddress] = useUpdateUserAddressMutation();
     const [synchronizePayment] = useSynchronizePaymentMutation();
+    const [createOrder] = useCreateOrderMutation();
     const [activeStep, setActiveStep] = useState(0);
     const [saveAddress, setSaveAddress] = useState(false);
     const [addressComplete, setAddressComplete] = useState(false);
@@ -29,6 +33,45 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
     const [error, setError] = useState('');
     const { total } = getBasketTotals(basket.items);
     const blocker = useBlocker(({ nextLocation }) => busy && nextLocation.pathname !== '/checkout/success');
+
+    const createOrderModel = (token: ConfirmationToken): CreateOrder => {
+        const shipping = token.shipping;
+        const address = shipping?.address;
+        const card = token.payment_method_preview.card;
+        const last4 = Number(card?.last4);
+
+        if (!shipping?.name || !address?.line1 || !address.city || !address.state ||
+            !address.postal_code || !address.country || !card?.brand || !card.last4 ||
+            !card.exp_month || !card.exp_year || !Number.isInteger(last4)) {
+            throw new Error('Could not prepare your order from the confirmed address and payment details.');
+        }
+
+        return {
+            shippingAddress: {
+                name: shipping.name,
+                line1: address.line1,
+                line2: address.line2 ?? null,
+                city: address.city,
+                state: address.state,
+                postal_code: address.postal_code,
+                country: address.country
+            },
+            paymentSummary: {
+                last4,
+                brand: card.brand,
+                exp_month: card.exp_month,
+                exp_year: card.exp_year
+            }
+        };
+    };
+
+    const showPaymentError = (message: string) => {
+        toast.error(message);
+        setError('');
+        setConfirmationToken(null);
+        setActiveStep(1);
+    };
+
     useBeforeUnload(event => {
         if (busy) event.preventDefault();
     });
@@ -58,31 +101,36 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                 setActiveStep(1);
             } else if (activeStep === 1) {
                 const validation = await elements.submit();
-                if (validation.error) throw new Error(validation.error.message ?? 'Check your payment details.');
+                if (validation.error) {
+                    showPaymentError(validation.error.message ?? 'Check your payment details.');
+                    return;
+                }
                 const result = await stripe.createConfirmationToken({ elements });
-                if (result.error) throw new Error(result.error.message ?? 'Could not prepare your payment.');
+                if (result.error) {
+                    showPaymentError(result.error.message ?? 'Could not prepare your payment.');
+                    return;
+                }
                 setConfirmationToken(result.confirmationToken);
                 setActiveStep(2);
             } else {
                 if (!confirmationToken || !basket.clientSecret) throw new Error('Return to the payment step and try again.');
+                const order = await createOrder(createOrderModel(confirmationToken)).unwrap();
                 const result = await stripe.confirmPayment({
                     clientSecret: basket.clientSecret,
                     redirect: 'if_required',
                     confirmParams: {
                         confirmation_token: confirmationToken.id,
-                        return_url: `${window.location.origin}/checkout/success`
+                        return_url: `${window.location.origin}/checkout/success?orderId=${order.id}`
                     }
                 });
                 if (result.error) {
-                    setConfirmationToken(null);
-                    setActiveStep(1);
-                    throw new Error(result.error.message ?? 'Payment failed. Please try another payment method.');
+                    showPaymentError(result.error.message ?? 'Payment failed. Please try another payment method.');
+                    return;
                 }
                 const intent = result.paymentIntent;
                 if (intent?.status !== 'succeeded' && intent?.status !== 'processing') {
-                    setConfirmationToken(null);
-                    setActiveStep(1);
-                    throw new Error('Payment has not completed. Please review your payment details.');
+                    showPaymentError('Payment has not completed. Please review your payment details.');
+                    return;
                 }
                 if (intent.status === 'succeeded') {
                     await synchronizePayment(intent.id).unwrap().catch(() => undefined);
@@ -90,7 +138,11 @@ export default function CheckoutStepper({ basket, onBusyChange }: { basket: Bask
                 busyRef.current = false;
                 setBusy(false);
                 onBusyChange(false);
-                navigate('/checkout/success', { replace: true, state: { paymentStatus: intent.status, paymentIntentId: intent.id } });
+                navigate('/checkout/success', { replace: true, state: {
+                    order,
+                    paymentStatus: intent.status,
+                    paymentIntentId: intent.id
+                } });
             }
         } catch (cause) {
             setError(checkoutError(cause, 'Unable to complete this step. Please try again.'));

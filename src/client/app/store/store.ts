@@ -5,6 +5,7 @@ import { errorApi } from "../api/errorApi"
 import { catalogApi } from "../api/CatalogApi"
 import { basketApi } from "../api/basketApi"
 import { accountApi } from "../api/accountApi"
+import { orderApi } from "../api/orderApi"
 import { catalogSlice } from "../../features/catalog/catalogSlice"
 import { useDispatch, useSelector } from "react-redux"
 
@@ -15,12 +16,13 @@ export const store = configureStore({
         [catalogApi.reducerPath]: catalogApi.reducer,
         [basketApi.reducerPath]: basketApi.reducer,
         [accountApi.reducerPath]: accountApi.reducer,
+        [orderApi.reducerPath]: orderApi.reducer,
         catalog: catalogSlice.reducer,
         counter: counterSlice.reducer,
         ui: uiSlice.reducer
     },
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(accountApi.middleware,errorApi.middleware, catalogApi.middleware, basketApi.middleware)
+        getDefaultMiddleware().concat(accountApi.middleware, errorApi.middleware, catalogApi.middleware, basketApi.middleware, orderApi.middleware)
 })
 
 export type RootState = ReturnType<typeof store.getState>

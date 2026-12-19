@@ -133,5 +133,74 @@ Accept: application/json
 POST {{API_HostAddress}}/api/payments
 Accept: application/json
 
+### Orders
+# Copy the basketId value from the basket cookie after adding an item and creating a payment intent.
+@basketId = replace-with-basket-id
+@orderId = 1
 
+### Get current user's orders
+GET {{API_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Accept: application/json
+
+### Get current user's order details
+GET {{API_HostAddress}}/api/orders/{{orderId}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Accept: application/json
+
+### Create pending order
+# Requires: login, basket item, basketId cookie, and payment intent.
+POST {{API_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Cookie: basketId={{basketId}}
+Content-Type: application/json
+
+{
+    "shippingAddress": {
+        "name": "Bob Test",
+        "city": "New York",
+        "country": "US",
+        "line1": "100 Centre Street",
+        "line2": null,
+        "postal_code": "10013",
+        "state": "NY"
+    },
+    "paymentSummary": {
+        "last4": 1234,
+        "brand": "VISA",
+        "exp_month": 12,
+        "exp_year": 2030
+    }
+}
+
+### Create pending order without basket cookie (should fail)
+POST {{API_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "shippingAddress": {
+        "name": "Bob Bobbity",
+        "line1": "100 Park Lane",
+        "line2": null,
+        "city": "London",
+        "state": "London",
+        "postal_code": "SW1 1BD",
+        "country": "GB"
+    },
+    "paymentSummary": {
+        "last4": 4242,
+        "brand": "visa",
+        "exp_month": 12,
+        "exp_year": 2030
+    }
+}
+
+### Orders without authentication (should fail)
+GET {{API_HostAddress}}/api/orders
+Accept: application/json
+
+### Orders without authentication (should fail)
+GET {{API_HostAddress}}/api/orders/1
+Accept: application/json
 

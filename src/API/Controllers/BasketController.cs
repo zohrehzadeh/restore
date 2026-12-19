@@ -80,6 +80,10 @@ namespace API.Controllers
             if (string.IsNullOrWhiteSpace(basket?.PaymentIntentId) ||
                 !await paymentsService.IsPaymentIntentSucceeded(basket.PaymentIntentId)) return;
 
+            var orderExists = await context.Orders.AnyAsync(
+                order => order.PaymentIntentId == basket.PaymentIntentId);
+            if (!orderExists) return;
+
             basket.Items.Clear();
             basket.PaymentIntentId = null;
             basket.ClientSecret = null;

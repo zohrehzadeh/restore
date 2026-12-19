@@ -2,6 +2,7 @@ import { AccountCircleOutlined, ListAlt, Logout } from '@mui/icons-material';
 import { Divider, Fade, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useLogoutMutation, useUserInfoQuery } from '../api/accountApi';
 import type { User } from '../models/user';
 
@@ -54,7 +55,7 @@ export default function UserMenu({ user }: { user: User }) {
                     <Typography variant="body2" color="text.secondary">{user.email}</Typography>
                 </MenuItem>
                 <Divider />
-                <MenuItem onClick={handleClose}>
+                <MenuItem component={Link} to="/orders" onClick={handleClose}>
                     <ListItemIcon><ListAlt fontSize="small" /></ListItemIcon>
                     <ListItemText>Orders</ListItemText>
                 </MenuItem>
